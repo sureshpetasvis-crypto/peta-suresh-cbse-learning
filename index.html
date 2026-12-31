@@ -2,304 +2,72 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#102448">
-  <title>Peta Suresh | CBSE Computer Education</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102448">
+<title>Peta Suresh | CBSE Computer Education</title>
 
-  <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f1f5fb;
-      color: #17233b;
-    }
-
-    header {
-      background: #102448;
-      color: white;
-      padding: 20px 6%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .brand {
-      font-size: 22px;
-      font-weight: bold;
-      letter-spacing: 1px;
-    }
-
-    .brand small {
-      display: block;
-      font-size: 11px;
-      color: #b9d4ff;
-      margin-top: 5px;
-    }
-
-    .hero {
-      background: linear-gradient(135deg, #102448, #2457a6);
-      color: white;
-      text-align: center;
-      padding: 40px 20px;
-    }
-
-    .hero h1 { margin: 0 0 12px; font-size: 30px; }
-    .hero p { color: #dce8ff; line-height: 1.6; }
-
-    main {
-      max-width: 1000px;
-      margin: 35px auto;
-      padding: 0 18px;
-    }
-
-    .login-card, .dashboard {
-      max-width: 750px;
-      margin: auto;
-      background: white;
-      padding: 30px;
-      border-radius: 16px;
-      box-shadow: 0 5px 25px #10244812;
-    }
-
-    .login-card h2, .dashboard h2 {
-      text-align: center;
-      color: #17458a;
-      margin-top: 0;
-    }
-
-    label {
-      display: block;
-      margin: 17px 0 7px;
-      font-weight: bold;
-      font-size: 14px;
-    }
-
-    input, select {
-      width: 100%;
-      padding: 13px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 15px;
-      background: white;
-    }
-
-    select[multiple] {
-      min-height: 180px;
-    }
-
-    input:focus, select:focus {
-      outline: 2px solid #3478d4;
-      border-color: #3478d4;
-    }
-
-    button {
-      width: 100%;
-      padding: 13px;
-      margin-top: 18px;
-      background: #17458a;
-      color: white;
-      border: none;
-      border-radius: 8px;
-      font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    button:hover { background: #102448; }
-    button:disabled { opacity: 0.6; cursor: wait; }
-
-    .message {
-      margin-top: 15px;
-      font-size: 14px;
-      line-height: 1.5;
-      text-align: center;
-    }
-
-    .error { color: #c62828; }
-    .success { color: #16803c; }
-
-    .hint {
-      color: #64748b;
-      text-align: center;
-      font-size: 13px;
-      line-height: 1.6;
-      margin-top: 20px;
-    }
-
-    .role {
-      display: inline-block;
-      background: #e7efff;
-      color: #17458a;
-      padding: 7px 16px;
-      border-radius: 20px;
-      font-weight: bold;
-      text-transform: uppercase;
-      font-size: 12px;
-    }
-
-    .dashboard-content {
-      text-align: center;
-      padding: 15px 0;
-    }
-
-    .feature {
-      background: #f3f6fc;
-      padding: 16px;
-      border-radius: 10px;
-      margin-top: 12px;
-      line-height: 1.5;
-    }
-
-    .feature strong { color: #17458a; }
-
-    .logout { background: #64748b; }
-    .logout:hover { background: #475569; }
-
-    .admin-panel {
-      margin-top: 20px;
-      padding: 20px;
-      background: #ffffff;
-      border-radius: 12px;
-      border: 1px solid #dbe4f0;
-    }
-
-    .admin-panel h3 {
-      color: #17458a;
-      margin-top: 0;
-    }
-
-    .admin-form {
-      margin-top: 20px;
-      padding: 18px;
-      background: #f3f6fc;
-      border-radius: 10px;
-    }
-
-    .admin-form h3 { color: #17458a; }
-
-    .form-message {
-      margin-top: 12px;
-      font-size: 14px;
-      line-height: 1.5;
-      text-align: center;
-    }
-
-    .user-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 15px;
-      font-size: 14px;
-    }
-
-    .user-table th, .user-table td {
-      padding: 11px;
-      border: 1px solid #dbe4f0;
-      text-align: left;
-    }
-
-    .user-table th {
-      background: #e7efff;
-      color: #17458a;
-    }
-
-    .refresh-users { margin-top: 12px; }
-
-    .allocation-panel {
-      margin-top: 22px;
-      padding: 20px;
-      background: #f8faff;
-      border: 1px solid #cbd9ee;
-      border-radius: 12px;
-    }
-
-    .allocation-panel h3 {
-      color: #17458a;
-      margin-top: 0;
-    }
-
-    .allocation-note {
-      color: #64748b;
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
-    .remove-button {
-      width: auto;
-      margin: 0;
-      padding: 8px 12px;
-      background: #b42318;
-      font-size: 12px;
-    }
-
-    .remove-button:hover { background: #8f1d15; }
-
-    .teacher-subject-card {
-      background: #f3f6fc;
-      padding: 18px;
-      border-radius: 10px;
-      margin-top: 14px;
-      border-left: 4px solid #2457a6;
-    }
-
-    .teacher-subject-card h4 {
-      color: #17458a;
-      margin: 0 0 8px;
-    }
-
-    .teacher-subject-card p {
-      color: #64748b;
-      font-size: 14px;
-      margin: 8px 0;
-    }
-
-    .open-subject-button {
-      width: auto;
-      padding: 10px 18px;
-      margin-top: 10px;
-    }
-
-    .subject-detail {
-      margin-top: 12px;
-      padding: 12px;
-      background: #e7efff;
-      border-radius: 8px;
-      color: #17458a;
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
-    footer {
-      text-align: center;
-      background: #102448;
-      color: #dce8ff;
-      padding: 22px;
-      font-size: 13px;
-      margin-top: 50px;
-    }
-
-    [hidden] { display: none !important; }
-
-    @media(max-width: 600px) {
-      .hero h1 { font-size: 24px; }
-      .login-card, .dashboard { padding: 20px; }
-      .admin-panel, .allocation-panel { overflow-x: auto; }
-      .user-table { min-width: 450px; }
-    }
-  </style>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5fb;color:#17233b}
+header{background:#102448;color:white;padding:20px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.brand{font-size:22px;font-weight:bold;letter-spacing:1px}
+.brand small{display:block;font-size:11px;color:#b9d4ff;margin-top:5px}
+.hero{background:linear-gradient(135deg,#102448,#2457a6);color:white;text-align:center;padding:40px 20px}
+.hero h1{margin:0 0 12px;font-size:30px}
+.hero p{color:#dce8ff;line-height:1.6}
+main{max-width:1000px;margin:35px auto;padding:0 18px}
+.login-card,.dashboard{max-width:850px;margin:auto;background:white;padding:30px;border-radius:16px;box-shadow:0 5px 25px #10244812}
+.login-card h2,.dashboard h2{text-align:center;color:#17458a;margin-top:0}
+label{display:block;margin:15px 0 7px;font-weight:bold;font-size:14px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;background:white}
+textarea{min-height:100px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid #3478d4;border-color:#3478d4}
+button{padding:12px 16px;margin-top:12px;background:#17458a;color:white;border:0;border-radius:8px;font-size:14px;font-weight:bold;cursor:pointer}
+button:hover{background:#102448}
+button:disabled{opacity:.6;cursor:wait}
+.message{margin-top:14px;font-size:14px;line-height:1.5;text-align:center}
+.error{color:#c62828}.success{color:#16803c}
+.hint{color:#64748b;text-align:center;font-size:13px;line-height:1.6;margin-top:20px}
+.role{display:inline-block;background:#e7efff;color:#17458a;padding:7px 16px;border-radius:20px;font-weight:bold;text-transform:uppercase;font-size:12px}
+.dashboard-content{text-align:center;padding:15px 0}
+.feature,.admin-panel,.allocation-panel,.question-panel{background:#f8faff;padding:18px;border-radius:10px;margin-top:15px;border:1px solid #dbe4f0}
+.feature strong,.admin-panel h3,.allocation-panel h3,.question-panel h3{color:#17458a}
+.admin-panel h3,.allocation-panel h3,.question-panel h3{margin-top:0}
+.admin-form{margin-top:18px;padding:18px;background:#f3f6fc;border-radius:10px}
+.form-message{margin-top:12px;font-size:14px;line-height:1.5;text-align:center}
+.logout{background:#64748b;width:100%;margin-top:25px}
+.user-table{width:100%;border-collapse:collapse;margin-top:15px;font-size:13px}
+.user-table th,.user-table td{padding:10px;border:1px solid #dbe4f0;text-align:left}
+.user-table th{background:#e7efff;color:#17458a}
+.teacher-subject-card{background:#f3f6fc;padding:18px;border-radius:10px;margin-top:14px;border-left:4px solid #2457a6}
+.teacher-subject-card h4{color:#17458a;margin:0 0 8px}
+.teacher-subject-card p{color:#64748b;font-size:14px}
+.open-subject-button{margin-top:5px}
+.subject-detail{margin-top:12px;padding:12px;background:#e7efff;border-radius:8px}
+.question-panel{background:white;margin-top:18px}
+.question-item{padding:15px;margin-top:12px;border:1px solid #dbe4f0;border-radius:9px;background:#f8faff}
+.question-item h4{margin:0 0 8px;color:#17458a}
+.question-meta{font-size:12px;color:#64748b;line-height:1.7}
+.question-actions{display:flex;gap:8px;flex-wrap:wrap}
+.question-actions button{margin-top:8px}
+.secondary{background:#64748b}
+.danger{background:#b42318}
+.allocation-note{color:#64748b;font-size:13px;line-height:1.5}
+footer{text-align:center;background:#102448;color:#dce8ff;padding:22px;font-size:13px;margin-top:50px}
+[hidden]{display:none!important}
+@media(max-width:600px){
+.hero h1{font-size:24px}
+.login-card,.dashboard{padding:20px}
+.admin-panel,.allocation-panel,.question-panel{overflow-x:auto}
+.user-table{min-width:450px}
+}
+</style>
 </head>
 
 <body>
-
 <header>
-  <div class="brand">
-    PETA SURESH
-    <small>CBSE COMPUTER EDUCATION</small>
-  </div>
+  <div class="brand">PETA SURESH<small>CBSE COMPUTER EDUCATION</small></div>
   <div>Learning Companion | Classes IX–XII</div>
 </header>
 
@@ -310,1196 +78,635 @@
 </section>
 
 <main>
+<section class="login-card" id="loginSection">
+  <h2>Secure Login</h2>
+  <p style="text-align:center;color:#64748b">Sign in using your registered account.</p>
+  <form id="loginForm">
+    <label for="email">Email Address</label>
+    <input type="email" id="email" autocomplete="username" required>
+    <label for="password">Password</label>
+    <input type="password" id="password" autocomplete="current-password" required>
+    <button type="submit" id="loginButton" style="width:100%">Login</button>
+  </form>
+  <div id="loginMessage" class="message" role="status"></div>
+  <p class="hint">Login access is provided by the school administrator. Contact your administrator if you need an account.</p>
+</section>
 
-  <section class="login-card" id="loginSection">
-    <h2>Secure Login</h2>
-    <p style="text-align:center;color:#64748b">
-      Sign in using your registered account.
-    </p>
-
-    <form id="loginForm">
-      <label for="email">Email Address</label>
-      <input type="email" id="email"
-        placeholder="Enter your registered email"
-        autocomplete="username" required>
-
-      <label for="password">Password</label>
-      <input type="password" id="password"
-        placeholder="Enter your password"
-        autocomplete="current-password" required>
-
-      <button type="submit" id="loginButton">Login</button>
-    </form>
-
-    <div id="loginMessage" class="message"
-      role="status" aria-live="polite"></div>
-
-    <p class="hint">
-      Login access is provided by the school administrator.
-      Contact your administrator if you need an account.
-    </p>
-  </section>
-
-  <section class="dashboard" id="dashboardSection" hidden>
-    <h2>Welcome!</h2>
-
-    <div class="dashboard-content">
-      <h3 id="welcomeName">User</h3>
-      <span class="role" id="userRole">User</span>
-      <p id="userDetails" style="color:#64748b"></p>
-    </div>
-
-    <div id="roleFeatures"></div>
-
-    <div id="dashboardMessage" class="message"
-      role="status" aria-live="polite"></div>
-
-    <button type="button" class="logout" id="logoutButton">
-      Logout
-    </button>
-  </section>
-
+<section class="dashboard" id="dashboardSection" hidden>
+  <h2>Welcome!</h2>
+  <div class="dashboard-content">
+    <h3 id="welcomeName">User</h3>
+    <span class="role" id="userRole">User</span>
+    <p id="userDetails" style="color:#64748b"></p>
+  </div>
+  <div id="roleFeatures"></div>
+  <div id="dashboardMessage" class="message" role="status"></div>
+  <button type="button" class="logout" id="logoutButton">Logout</button>
+</section>
 </main>
 
-<footer>
-  © 2026 Peta Suresh | CBSE Computer Education Learning Companion
-</footer>
+<footer>© 2026 Peta Suresh | CBSE Computer Education Learning Companion</footer>
 
 <script type="module">
-  import { supabase } from "./supabase-config.js";
+import { supabase } from "./supabase-config.js";
 
-  const loginSection = document.getElementById("loginSection");
-  const dashboardSection = document.getElementById("dashboardSection");
-  const loginForm = document.getElementById("loginForm");
-  const loginButton = document.getElementById("loginButton");
-  const loginMessage = document.getElementById("loginMessage");
-  const dashboardMessage = document.getElementById("dashboardMessage");
+const $ = id => document.getElementById(id);
+const loginSection = $("loginSection");
+const dashboardSection = $("dashboardSection");
+const loginForm = $("loginForm");
 
-  function showLoginMessage(message, type = "error") {
-    loginMessage.textContent = message;
-    loginMessage.className = "message " + type;
-  }
+function message(id,text,type="error"){
+  const el=$(id);
+  el.textContent=text;
+  el.className=(id==="dashboardMessage"||id==="loginMessage"?"message":"form-message")+" "+type;
+}
+function showLogin(){
+  loginSection.hidden=false;
+  dashboardSection.hidden=true;
+}
+function showDashboardMessage(text,type="success"){
+  message("dashboardMessage",text,type);
+}
+function safeText(value){
+  return value===null||value===undefined?"":String(value);
+}
 
-  function showDashboardMessage(message, type = "error") {
-    dashboardMessage.textContent = message;
-    dashboardMessage.className = "message " + type;
-  }
+async function showDashboard(user){
+  loginSection.hidden=true;
+  dashboardSection.hidden=false;
+  showDashboardMessage("Loading your profile...");
 
-  function showLogin() {
-    loginSection.hidden = false;
-    dashboardSection.hidden = true;
-  }
+  try{
+    const {data:profile,error}=await supabase
+      .from("profiles")
+      .select("full_name,role,class_level,section")
+      .eq("id",user.id).single();
 
-  function setMessage(element, message, type = "error") {
-    element.textContent = message;
-    element.className = "form-message " + type;
-  }
+    if(error) throw error;
 
-  async function showDashboard(user) {
-    loginSection.hidden = true;
-    dashboardSection.hidden = false;
-    showDashboardMessage("Loading your profile...", "success");
+    const role=profile.role;
+    if(!["admin","teacher","student"].includes(role))
+      throw new Error("Invalid account role. Contact the administrator.");
 
-    try {
-      const { data: profile, error } = await supabase
-        .from("profiles")
-        .select("full_name, role, class_level, section")
-        .eq("id", user.id)
-        .single();
+    $("welcomeName").textContent=profile.full_name||user.email;
+    $("userRole").textContent=role;
+    $("userDetails").textContent=[
+      profile.class_level?"Class "+profile.class_level:"",
+      profile.section?"Section "+profile.section:""
+    ].filter(Boolean).join(" | ");
 
-      if (error) throw error;
+    const features=$("roleFeatures");
 
-      const role = profile.role;
-
-      if (!["admin", "teacher", "student"].includes(role)) {
-        throw new Error(
-          "Your account has an invalid role. Contact the administrator."
-        );
-      }
-
-      document.getElementById("welcomeName").textContent =
-        profile.full_name || user.email;
-
-      document.getElementById("userRole").textContent = role;
-
-      const details = [];
-
-      if (profile.class_level) {
-        details.push("Class " + profile.class_level);
-      }
-
-      if (profile.section) {
-        details.push("Section " + profile.section);
-      }
-
-      document.getElementById("userDetails").textContent =
-        details.join(" | ");
-
-      const features = document.getElementById("roleFeatures");
-
-      const roleContent = {
-        admin: `
-          <div class="feature">
-            <strong>Admin Dashboard</strong><br>
-            Manage users, subjects, question banks and approvals.
-          </div>
-
-          <div class="feature">
-            <strong>Academic Management</strong><br>
-            Monitor teachers, learners and learning resources.
-          </div>
-
-          <div class="admin-panel">
-            <h3>User Management</h3>
-            <p>View registered users and create new accounts.</p>
-
-            <div class="admin-form">
-              <h3>Create Teacher / Student Account</h3>
-
-              <form id="createUserForm">
-                <label for="newUserRole">Account Type</label>
-                <select id="newUserRole" required>
-                  <option value="teacher">Teacher</option>
-                  <option value="student">Student</option>
-                </select>
-
-                <label for="newUserName">Full Name</label>
-                <input type="text" id="newUserName"
-                  placeholder="Enter full name" required>
-
-                <label for="newUserEmail">Email Address</label>
-                <input type="email" id="newUserEmail"
-                  placeholder="Enter email address" required>
-
-                <label for="newUserPassword">Temporary Password</label>
-                <input type="password" id="newUserPassword"
-                  placeholder="Minimum 8 characters"
-                  minlength="8" required>
-
-                <div id="studentFields">
-                  <label for="newUserClass">Class</label>
-                  <select id="newUserClass">
-                    <option value="">Select Class</option>
-                    <option value="9">IX</option>
-                    <option value="10">X</option>
-                    <option value="11">XI</option>
-                    <option value="12">XII</option>
-                  </select>
-
-                  <label for="newUserSection">Section</label>
-                  <input type="text" id="newUserSection"
-                    placeholder="Enter section">
-                </div>
-
-                <button type="submit" id="createUserButton">
-                  Create User
-                </button>
-
-                <div id="createUserMessage"
-                  class="form-message" role="status"
-                  aria-live="polite"></div>
-              </form>
-            </div>
-
-            <button type="button" id="loadUsersButton"
-              class="refresh-users">
-              View Registered Users
-            </button>
-
-            <div id="usersMessage" class="message"></div>
-            <div id="usersTableContainer"></div>
-          </div>
-
-          <div class="allocation-panel">
-            <h3>Teacher – Subject Allocation</h3>
-
-            <p class="allocation-note">
-              Select a teacher and assign one or more CBSE subjects.
-              Hold Ctrl (Windows) while clicking to select multiple subjects.
-            </p>
-
-            <form id="allocationForm">
-
-              <label for="allocationTeacher">
-                Select Teacher
-              </label>
-
-              <select id="allocationTeacher" required>
-                <option value="">Loading teachers...</option>
-              </select>
-
-              <label for="allocationSubjects">
-                Select Subjects
-              </label>
-
-              <select id="allocationSubjects" multiple required>
-                <option value="">Loading subjects...</option>
-              </select>
-
-              <button type="submit" id="assignSubjectsButton">
-                Assign Selected Subjects
-              </button>
-
-              <div id="allocationMessage"
-                class="form-message"
-                role="status" aria-live="polite"></div>
+    const roleContent={
+      admin:`
+        <div class="feature"><strong>Admin Dashboard</strong><br>Manage users, subjects, question banks and approvals.</div>
+        <div class="feature"><strong>Academic Management</strong><br>Monitor teachers, learners and learning resources.</div>
+        <div class="admin-panel">
+          <h3>User Management</h3>
+          <p>View registered users and create new accounts.</p>
+          <div class="admin-form">
+            <h3>Create Teacher / Student Account</h3>
+            <form id="createUserForm">
+              <label>Account Type</label>
+              <select id="newUserRole"><option value="teacher">Teacher</option><option value="student">Student</option></select>
+              <label>Full Name</label><input id="newUserName" required>
+              <label>Email Address</label><input type="email" id="newUserEmail" required>
+              <label>Temporary Password</label><input type="password" id="newUserPassword" minlength="8" required>
+              <div id="studentFields">
+                <label>Class</label>
+                <select id="newUserClass"><option value="">Select Class</option><option value="9">IX</option><option value="10">X</option><option value="11">XI</option><option value="12">XII</option></select>
+                <label>Section</label><input id="newUserSection">
+              </div>
+              <button type="submit" id="createUserButton">Create User</button>
+              <div id="createUserMessage" class="form-message" role="status"></div>
             </form>
-
-            <hr style="border:0;border-top:1px solid #dbe4f0;margin:25px 0">
-
-            <h3>Assigned Subjects</h3>
-
-            <button type="button" id="loadAllocationsButton">
-              View Teacher Allocations
-            </button>
-
-            <div id="allocationsMessage" class="message"></div>
-            <div id="allocationsTableContainer"></div>
           </div>
-        `,
-
-        teacher: `
-          <div class="feature">
-            <strong>Teacher Dashboard</strong><br>
-            Manage your assigned CBSE subjects and learning resources.
-          </div>
-
-          <div class="admin-panel">
-            <h3>My Assigned Subjects</h3>
-
-            <p>
-              Subjects allocated to you by the Administrator.
-            </p>
-
-            <div id="teacherSubjectsMessage"
-              class="message" role="status" aria-live="polite">
-              Loading your assigned subjects...
-            </div>
-
-            <div id="teacherSubjectsContainer"></div>
-          </div>
-
-          <div class="feature">
-            <strong>Assessment Management</strong><br>
-            Organise questions, marking schemes and practice tests.
-          </div>
-        `,
-
-        student: `
-          <div class="feature">
-            <strong>Student Dashboard</strong><br>
-            Explore subjects and access learning resources.
-          </div>
-
-          <div class="feature">
-            <strong>Practice and Performance</strong><br>
-            Practise questions and review your learning progress.
-          </div>
-        `
-      };
-
-      features.innerHTML = roleContent[role];
-
-      // TEACHER DASHBOARD: LOAD ASSIGNED SUBJECTS
-      if (role === "teacher") {
-
-        async function loadTeacherSubjects() {
-
-          const message =
-            document.getElementById("teacherSubjectsMessage");
-
-          const container =
-            document.getElementById("teacherSubjectsContainer");
-
-          container.replaceChildren();
-
-          message.textContent = "Loading assigned subjects...";
-          message.className = "message";
-
-          try {
-
-            // Step 1: Retrieve subject allocations for this teacher
-            const { data: assignments, error: assignmentError } =
-              await supabase
-                .from("teacher_subjects")
-                .select("subject_id")
-                .eq("teacher_id", user.id);
-
-            if (assignmentError) throw assignmentError;
-
-            if (!assignments || assignments.length === 0) {
-
-              message.textContent =
-                "No subjects have been assigned to you yet. Please contact the Administrator.";
-
-              message.className = "message";
-              return;
-            }
-
-            // Step 2: Extract assigned subject IDs
-            const subjectIds = assignments.map(
-              item => Number(item.subject_id)
-            );
-
-            // Step 3: Retrieve details of assigned subjects only
-            const { data: subjects, error: subjectError } =
-              await supabase
-                .from("subjects")
-                .select("id, subject_code, subject_name, classes")
-                .in("id", subjectIds)
-                .order("subject_code");
-
-            if (subjectError) throw subjectError;
-
-            if (!subjects || subjects.length === 0) {
-
-              message.textContent =
-                "Subject allocations were found, but subject details are unavailable.";
-
-              message.className = "message error";
-              return;
-            }
-
-            // Step 4: Display assigned subjects
-            subjects.forEach(subject => {
-
-              const card = document.createElement("div");
-              card.className = "teacher-subject-card";
-
-              const heading = document.createElement("h4");
-
-              heading.textContent =
-                subject.subject_code + " - " +
-                subject.subject_name;
-
-              const classInfo = document.createElement("p");
-
-              classInfo.textContent =
-                "Applicable Classes: " +
-                (Array.isArray(subject.classes)
-                  ? subject.classes.join(", ")
-                  : "Not specified");
-
-              const openButton = document.createElement("button");
-
-              openButton.type = "button";
-              openButton.className = "open-subject-button";
-              openButton.textContent = "Open Subject";
-
-              const detail = document.createElement("div");
-
-              detail.className = "subject-detail";
-              detail.hidden = true;
-
-              detail.textContent =
-                "You selected " + subject.subject_name +
-                ". Question bank, CBSE papers, marking schemes and practice resources will be developed in the next module.";
-
-              openButton.addEventListener("click", () => {
-
-                detail.hidden = !detail.hidden;
-
-                openButton.textContent = detail.hidden
-                  ? "Open Subject"
-                  : "Close Subject";
-
-              });
-
-              card.appendChild(heading);
-              card.appendChild(classInfo);
-              card.appendChild(openButton);
-              card.appendChild(detail);
-
-              container.appendChild(card);
-
-            });
-
-            message.textContent =
-              "Successfully loaded " + subjects.length +
-              " assigned subject(s).";
-
-            message.className = "message success";
-
-          } catch (error) {
-
-            message.textContent =
-              "Unable to load assigned subjects: " +
-              (error.message || "Unknown error");
-
-            message.className = "message error";
-
-          }
-        }
-
-        await loadTeacherSubjects();
-      }
-
-      if (role === "admin") {
-
-        // REGISTERED USERS LISTING
-        const loadUsersButton =
-          document.getElementById("loadUsersButton");
-
-        loadUsersButton.addEventListener("click", async () => {
-
-          const usersMessage =
-            document.getElementById("usersMessage");
-
-          const container =
-            document.getElementById("usersTableContainer");
-
-          loadUsersButton.disabled = true;
-          loadUsersButton.textContent = "Loading users...";
-          usersMessage.textContent = "";
-          container.replaceChildren();
-
-          try {
-
-            const { data: users, error } = await supabase
-              .from("profiles")
-              .select("full_name, role, class_level, section")
-              .order("full_name", { ascending: true });
-
-            if (error) throw error;
-
-            if (!users || users.length === 0) {
-              usersMessage.textContent = "No registered users found.";
-              return;
-            }
-
-            const table = document.createElement("table");
-            table.className = "user-table";
-
-            const thead = document.createElement("thead");
-            const headerRow = document.createElement("tr");
-
-            ["Name", "Role", "Class", "Section"].forEach(heading => {
-              const th = document.createElement("th");
-              th.textContent = heading;
-              headerRow.appendChild(th);
-            });
-
-            thead.appendChild(headerRow);
-            table.appendChild(thead);
-
-            const tbody = document.createElement("tbody");
-
-            users.forEach(user => {
-
-              const row = document.createElement("tr");
-
-              [
-                user.full_name || "Not provided",
-                user.role || "Not assigned",
-                user.class_level || "-",
-                user.section || "-"
-              ].forEach(value => {
-
-                const cell = document.createElement("td");
-                cell.textContent = value;
-                row.appendChild(cell);
-
-              });
-
-              tbody.appendChild(row);
-
-            });
-
-            table.appendChild(tbody);
-            container.appendChild(table);
-
-            usersMessage.textContent =
-              "Successfully loaded " + users.length +
-              " registered users.";
-
-            usersMessage.className = "message success";
-
-          } catch (error) {
-
-            usersMessage.textContent = error.message;
-            usersMessage.className = "message error";
-
-          } finally {
-
-            loadUsersButton.disabled = false;
-            loadUsersButton.textContent = "View Registered Users";
-
-          }
-        });
-
-        // STUDENT FIELDS
-        const createUserForm =
-          document.getElementById("createUserForm");
-
-        const createUserButton =
-          document.getElementById("createUserButton");
-
-        const createUserMessage =
-          document.getElementById("createUserMessage");
-
-        const newUserRole =
-          document.getElementById("newUserRole");
-
-        const studentFields =
-          document.getElementById("studentFields");
-
-        const newUserClass =
-          document.getElementById("newUserClass");
-
-        function toggleStudentFields() {
-
-          const isStudent = newUserRole.value === "student";
-
-          studentFields.hidden = !isStudent;
-          newUserClass.required = isStudent;
-
-        }
-
-        newUserRole.addEventListener("change", toggleStudentFields);
-        toggleStudentFields();
-
-        // CREATE TEACHER / STUDENT ACCOUNT
-        createUserForm.addEventListener("submit", async (event) => {
-
-          event.preventDefault();
-
-          createUserButton.disabled = true;
-          createUserButton.textContent = "Creating account...";
-
-          setMessage(
-            createUserMessage,
-            "Please wait...",
-            "success"
-          );
-
-          try {
-
-            const userDetails = {
-
-              full_name: document.getElementById("newUserName")
-                .value.trim(),
-
-              email: document.getElementById("newUserEmail")
-                .value.trim(),
-
-              password: document.getElementById("newUserPassword")
-                .value,
-
-              role: newUserRole.value,
-
-              class_level: newUserRole.value === "student"
-                ? newUserClass.value
-                : null,
-
-              section: newUserRole.value === "student"
-                ? document.getElementById("newUserSection")
-                    .value.trim()
-                : null
-
-            };
-
-            const { data, error } =
-              await supabase.functions.invoke(
-                "create-user",
-                { body: userDetails }
-              );
-
-            if (error) {
-
-              let errorMessage = error.message;
-
-              if (
-                error.context &&
-                typeof error.context.json === "function"
-              ) {
-
-                try {
-
-                  const responseBody = await error.context.json();
-
-                  if (responseBody.error) {
-                    errorMessage = responseBody.error;
-                  }
-
-                } catch {}
-
-              }
-
-              throw new Error(errorMessage);
-
-            }
-
-            if (data?.error) {
-              throw new Error(data.error);
-            }
-
-            setMessage(
-              createUserMessage,
-              "Account created successfully!",
-              "success"
-            );
-
-            createUserForm.reset();
-            toggleStudentFields();
-
-            document.getElementById("loadUsersButton").click();
-
-          } catch (error) {
-
-            setMessage(
-              createUserMessage,
-              error.message || "Unable to create account.",
-              "error"
-            );
-
-          } finally {
-
-            createUserButton.disabled = false;
-            createUserButton.textContent = "Create User";
-
-          }
-
-        });
-
-        // TEACHER AND SUBJECT ALLOCATION
-        const teacherSelect =
-          document.getElementById("allocationTeacher");
-
-        const subjectSelect =
-          document.getElementById("allocationSubjects");
-
-        const allocationForm =
-          document.getElementById("allocationForm");
-
-        const assignButton =
-          document.getElementById("assignSubjectsButton");
-
-        const allocationMessage =
-          document.getElementById("allocationMessage");
-
-        const allocationsMessage =
-          document.getElementById("allocationsMessage");
-
-        const allocationsContainer =
-          document.getElementById("allocationsTableContainer");
-
-        let availableTeachers = [];
-        let availableSubjects = [];
-
-        // LOAD REGISTERED TEACHERS AND SUBJECTS
-        async function loadAllocationOptions() {
-
-          teacherSelect.innerHTML =
-            '<option value="">Loading teachers...</option>';
-
-          subjectSelect.innerHTML = "";
-
-          try {
-
-            const [teacherResult, subjectResult] =
-              await Promise.all([
-
-                supabase
-                  .from("profiles")
-                  .select("id, full_name")
-                  .eq("role", "teacher")
-                  .order("full_name"),
-
-                supabase
-                  .from("subjects")
-                  .select("id, subject_code, subject_name, classes")
-                  .order("subject_code")
-
-              ]);
-
-            if (teacherResult.error) throw teacherResult.error;
-            if (subjectResult.error) throw subjectResult.error;
-
-            availableTeachers = teacherResult.data || [];
-            availableSubjects = subjectResult.data || [];
-
-            teacherSelect.replaceChildren();
-
-            const teacherPlaceholder =
-              document.createElement("option");
-
-            teacherPlaceholder.value = "";
-            teacherPlaceholder.textContent = "Select a teacher";
-
-            teacherSelect.appendChild(teacherPlaceholder);
-
-            availableTeachers.forEach(teacher => {
-
-              const option = document.createElement("option");
-
-              option.value = teacher.id;
-
-              option.textContent =
-                teacher.full_name || "Unnamed Teacher";
-
-              teacherSelect.appendChild(option);
-
-            });
-
-            subjectSelect.replaceChildren();
-
-            availableSubjects.forEach(subject => {
-
-              const option = document.createElement("option");
-
-              option.value = subject.id;
-
-              const classes = Array.isArray(subject.classes)
-                ? subject.classes.join(", ")
-                : "";
-
-              option.textContent =
-                subject.subject_code + " - " +
-                subject.subject_name + " (" + classes + ")";
-
-              subjectSelect.appendChild(option);
-
-            });
-
-            if (availableTeachers.length === 0) {
-
-              teacherSelect.innerHTML =
-                '<option value="">No teachers registered</option>';
-
-            }
-
-            if (availableSubjects.length === 0) {
-
-              subjectSelect.innerHTML =
-                '<option value="">No subjects available</option>';
-
-            }
-
-          } catch (error) {
-
-            teacherSelect.innerHTML =
-              '<option value="">Unable to load teachers</option>';
-
-            setMessage(
-              allocationMessage,
-              "Unable to load allocation options: " + error.message,
-              "error"
-            );
-
-          }
-        }
-
-        // ASSIGN MULTIPLE SUBJECTS TO ONE TEACHER
-        allocationForm.addEventListener("submit", async (event) => {
-
-          event.preventDefault();
-
-          const teacherId = teacherSelect.value;
-
-          const selectedSubjectIds = Array.from(
-            subjectSelect.selectedOptions
-          )
-            .map(option => Number(option.value))
-            .filter(id => Number.isInteger(id) && id > 0);
-
-          if (!teacherId) {
-
-            setMessage(
-              allocationMessage,
-              "Please select a teacher.",
-              "error"
-            );
-
-            return;
-          }
-
-          if (selectedSubjectIds.length === 0) {
-
-            setMessage(
-              allocationMessage,
-              "Please select at least one subject.",
-              "error"
-            );
-
-            return;
-          }
-
-          assignButton.disabled = true;
-          assignButton.textContent = "Assigning subjects...";
-
-          setMessage(
-            allocationMessage,
-            "Saving subject assignments...",
-            "success"
-          );
-
-          try {
-
-            const { data: existing, error: existingError } =
-              await supabase
-                .from("teacher_subjects")
-                .select("subject_id")
-                .eq("teacher_id", teacherId);
-
-            if (existingError) throw existingError;
-
-            const existingIds = new Set(
-              (existing || []).map(
-                item => Number(item.subject_id)
-              )
-            );
-
-            const newAssignments = selectedSubjectIds
-              .filter(id => !existingIds.has(id))
-              .map(subjectId => ({
-                teacher_id: teacherId,
-                subject_id: subjectId
-              }));
-
-            if (newAssignments.length === 0) {
-
-              setMessage(
-                allocationMessage,
-                "All selected subjects are already assigned to this teacher.",
-                "error"
-              );
-
-              return;
-            }
-
-            const { error: insertError } = await supabase
-              .from("teacher_subjects")
-              .insert(newAssignments);
-
-            if (insertError) throw insertError;
-
-            setMessage(
-              allocationMessage,
-              newAssignments.length +
-                " subject(s) assigned successfully!",
-              "success"
-            );
-
-            subjectSelect.selectedIndex = -1;
-
-            await loadAllocations();
-
-          } catch (error) {
-
-            setMessage(
-              allocationMessage,
-              "Assignment failed: " + error.message,
-              "error"
-            );
-
-          } finally {
-
-            assignButton.disabled = false;
-            assignButton.textContent = "Assign Selected Subjects";
-
-          }
-        });
-
-        // DISPLAY TEACHER ALLOCATIONS
-        async function loadAllocations() {
-
-          const loadButton =
-            document.getElementById("loadAllocationsButton");
-
-          loadButton.disabled = true;
-          loadButton.textContent = "Loading allocations...";
-
-          allocationsMessage.textContent = "";
-          allocationsContainer.replaceChildren();
-
-          try {
-
-            const { data: assignments, error } = await supabase
-              .from("teacher_subjects")
-              .select("id, teacher_id, subject_id")
-              .order("id");
-
-            if (error) throw error;
-
-            if (!assignments || assignments.length === 0) {
-
-              allocationsMessage.textContent =
-                "No subject allocations found.";
-
-              allocationsMessage.className = "message";
-              return;
-            }
-
-            const teacherMap = new Map(
-              availableTeachers.map(teacher => [
-                teacher.id,
-                teacher.full_name
-              ])
-            );
-
-            const subjectMap = new Map(
-              availableSubjects.map(subject => [
-                Number(subject.id),
-                subject
-              ])
-            );
-
-            const table = document.createElement("table");
-            table.className = "user-table";
-
-            const thead = document.createElement("thead");
-            const headerRow = document.createElement("tr");
-
-            [
-              "Teacher",
-              "Subject Code",
-              "Subject",
-              "Classes",
-              "Action"
-            ].forEach(heading => {
-
-              const th = document.createElement("th");
-              th.textContent = heading;
-              headerRow.appendChild(th);
-
-            });
-
-            thead.appendChild(headerRow);
-            table.appendChild(thead);
-
-            const tbody = document.createElement("tbody");
-
-            assignments.forEach(assignment => {
-
-              const subject =
-                subjectMap.get(Number(assignment.subject_id));
-
-              const teacherName =
-                teacherMap.get(assignment.teacher_id) ||
-                "Unknown Teacher";
-
-              const row = document.createElement("tr");
-
-              const cells = [
-                teacherName,
-                subject?.subject_code || "-",
-                subject?.subject_name || "Unknown Subject",
-                Array.isArray(subject?.classes)
-                  ? subject.classes.join(", ")
-                  : "-"
-              ];
-
-              cells.forEach(value => {
-
-                const cell = document.createElement("td");
-                cell.textContent = value;
-                row.appendChild(cell);
-
-              });
-
-              const actionCell = document.createElement("td");
-
-              const removeButton = document.createElement("button");
-
-              removeButton.type = "button";
-              removeButton.className = "remove-button";
-              removeButton.textContent = "Remove";
-
-              removeButton.addEventListener("click", async () => {
-
-                const confirmed = window.confirm(
-                  "Remove this subject assignment for " +
-                  teacherName + "?"
-                );
-
-                if (!confirmed) return;
-
-                removeButton.disabled = true;
-                removeButton.textContent = "Removing...";
-
-                try {
-
-                  const { error: deleteError } = await supabase
-                    .from("teacher_subjects")
-                    .delete()
-                    .eq("id", assignment.id);
-
-                  if (deleteError) throw deleteError;
-
-                  setMessage(
-                    allocationsMessage,
-                    "Subject assignment removed successfully.",
-                    "success"
-                  );
-
-                  await loadAllocations();
-
-                } catch (error) {
-
-                  setMessage(
-                    allocationsMessage,
-                    "Unable to remove assignment: " + error.message,
-                    "error"
-                  );
-
-                  removeButton.disabled = false;
-                  removeButton.textContent = "Remove";
-
-                }
-              });
-
-              actionCell.appendChild(removeButton);
-              row.appendChild(actionCell);
-              tbody.appendChild(row);
-
-            });
-
-            table.appendChild(tbody);
-            allocationsContainer.appendChild(table);
-
-            allocationsMessage.textContent =
-              "Successfully loaded " + assignments.length +
-              " subject assignment(s).";
-
-            allocationsMessage.className = "message success";
-
-          } catch (error) {
-
-            setMessage(
-              allocationsMessage,
-              "Unable to load assignments: " + error.message,
-              "error"
-            );
-
-          } finally {
-
-            loadButton.disabled = false;
-            loadButton.textContent = "View Teacher Allocations";
-
-          }
-        }
-
-        document.getElementById("loadAllocationsButton")
-          .addEventListener("click", loadAllocations);
-
-        // LOAD ALLOCATION DROPDOWNS WHEN ADMIN DASHBOARD OPENS
-        await loadAllocationOptions();
-
-      }
-
-      showDashboardMessage(
-        "You are successfully logged in.",
-        "success"
-      );
-
-    } catch (error) {
-
-      document.getElementById("welcomeName").textContent =
-        "Profile unavailable";
-
-      document.getElementById("userRole").textContent = "Pending";
-
-      document.getElementById("roleFeatures").innerHTML = "";
-
-      showDashboardMessage(
-        error.message + " Please contact the administrator.",
-        "error"
-      );
-
-    }
+          <button id="loadUsersButton">View Registered Users</button>
+          <div id="usersMessage" class="message"></div>
+          <div id="usersTableContainer"></div>
+        </div>
+        <div class="allocation-panel">
+          <h3>Teacher – Subject Allocation</h3>
+          <p class="allocation-note">Select a teacher and assign one or more CBSE subjects. Hold Ctrl (Windows) while clicking to select multiple subjects.</p>
+          <form id="allocationForm">
+            <label>Select Teacher</label><select id="allocationTeacher" required></select>
+            <label>Select Subjects</label><select id="allocationSubjects" multiple required style="min-height:180px"></select>
+            <button type="submit" id="assignSubjectsButton">Assign Selected Subjects</button>
+            <div id="allocationMessage" class="form-message"></div>
+          </form>
+          <hr style="border:0;border-top:1px solid #dbe4f0;margin:25px 0">
+          <h3>Assigned Subjects</h3>
+          <button id="loadAllocationsButton">View Teacher Allocations</button>
+          <div id="allocationsMessage" class="message"></div>
+          <div id="allocationsTableContainer"></div>
+        </div>`,
+      teacher:`
+        <div class="feature"><strong>Teacher Dashboard</strong><br>Manage your assigned CBSE subjects and learning resources.</div>
+        <div class="admin-panel">
+          <h3>My Assigned Subjects</h3>
+          <p>Subjects allocated to you by the Administrator.</p>
+          <div id="teacherSubjectsMessage" class="message">Loading your assigned subjects...</div>
+          <div id="teacherSubjectsContainer"></div>
+        </div>
+        <div class="feature"><strong>Assessment Management</strong><br>Organise questions, marking schemes and practice tests.</div>`,
+      student:`
+        <div class="feature"><strong>Student Dashboard</strong><br>Explore subjects and access learning resources.</div>
+        <div class="feature"><strong>Practice and Performance</strong><br>Practise questions and review your learning progress.</div>`
+    };
+
+    features.innerHTML=roleContent[role];
+
+    if(role==="teacher") await loadTeacherSubjects(user);
+    if(role==="admin") await setupAdmin();
+
+    showDashboardMessage("You are successfully logged in.","success");
+  }catch(error){
+    $("welcomeName").textContent="Profile unavailable";
+    $("roleFeatures").replaceChildren();
+    showDashboardMessage(error.message+" Please contact the administrator.","error");
   }
+}
 
-  // LOGIN
-  loginForm.addEventListener("submit", async (event) => {
+/* TEACHER SUBJECTS AND QUESTION BANK */
+async function loadTeacherSubjects(user){
+  const msg=$("teacherSubjectsMessage");
+  const container=$("teacherSubjectsContainer");
+  container.replaceChildren();
 
-    event.preventDefault();
+  try{
+    const {data:assignments,error}=await supabase
+      .from("teacher_subjects").select("subject_id")
+      .eq("teacher_id",user.id);
+    if(error) throw error;
 
-    loginButton.disabled = true;
-    loginButton.textContent = "Signing in...";
-
-    showLoginMessage(
-      "Checking your login details...",
-      "success"
-    );
-
-    const email =
-      document.getElementById("email").value.trim();
-
-    const password =
-      document.getElementById("password").value;
-
-    try {
-
-      const { data, error } =
-        await supabase.auth.signInWithPassword({
-          email,
-          password
-        });
-
-      if (error) throw error;
-
-      await showDashboard(data.user);
-
-    } catch (error) {
-
-      showLogin();
-
-      showLoginMessage(
-        error.message || "Login failed. Please try again."
-      );
-
-    } finally {
-
-      loginButton.disabled = false;
-      loginButton.textContent = "Login";
-
+    if(!assignments?.length){
+      msg.textContent="No subjects have been assigned to you yet.";
+      return;
     }
+
+    const ids=assignments.map(x=>Number(x.subject_id));
+    const {data:subjects,error:subjectError}=await supabase
+      .from("subjects")
+      .select("id,subject_code,subject_name,classes")
+      .in("id",ids).order("subject_code");
+    if(subjectError) throw subjectError;
+
+    for(const subject of subjects||[]){
+      const card=document.createElement("div");
+      card.className="teacher-subject-card";
+
+      const heading=document.createElement("h4");
+      heading.textContent=subject.subject_code+" - "+subject.subject_name;
+
+      const classes=document.createElement("p");
+      classes.textContent="Applicable Classes: "+(subject.classes||[]).join(", ");
+
+      const open=document.createElement("button");
+      open.className="open-subject-button";
+      open.textContent="Open Subject";
+
+      const workspace=document.createElement("div");
+      workspace.className="subject-detail";
+      workspace.hidden=true;
+
+      open.addEventListener("click",async()=>{
+        workspace.hidden=!workspace.hidden;
+        open.textContent=workspace.hidden?"Open Subject":"Close Subject";
+        if(!workspace.hidden&&!workspace.dataset.loaded){
+          workspace.dataset.loaded="yes";
+          await buildQuestionBank(workspace,subject,user);
+        }
+      });
+
+      card.append(heading,classes,open,workspace);
+      container.appendChild(card);
+    }
+
+    msg.textContent="Successfully loaded "+subjects.length+" assigned subject(s).";
+    msg.className="message success";
+  }catch(error){
+    msg.textContent="Unable to load assigned subjects: "+error.message;
+    msg.className="message error";
+  }
+}
+
+async function buildQuestionBank(root,subject,user){
+  root.replaceChildren();
+
+  const panel=document.createElement("div");
+  panel.className="question-panel";
+  panel.innerHTML=`
+    <h3>Question Bank – ${safeText(subject.subject_code)} ${safeText(subject.subject_name)}</h3>
+    <p class="allocation-note">Add questions to this subject. New questions are saved with Pending approval status.</p>
+    <button type="button" id="showAddQuestion">+ Add New Question</button>
+    <form id="questionForm" hidden>
+      <label>Question Type</label>
+      <select id="qType" required>
+        <option value="MCQ">Multiple Choice Question (MCQ)</option>
+        <option value="Short Answer">Short Answer</option>
+        <option value="Long Answer">Long Answer</option>
+        <option value="Case-Based">Case-Based Question</option>
+        <option value="Programming">Programming Question</option>
+      </select>
+      <label>Chapter</label><input id="qChapter" required placeholder="Enter chapter name">
+      <label>Topic</label><input id="qTopic" placeholder="Enter topic">
+      <label>Question</label><textarea id="qText" required placeholder="Enter the complete question"></textarea>
+      <div id="mcqFields">
+        <label>Option A</label><input id="qA">
+        <label>Option B</label><input id="qB">
+        <label>Option C</label><input id="qC">
+        <label>Option D</label><input id="qD">
+      </div>
+      <label>Correct Answer</label><textarea id="qAnswer" required placeholder="Enter correct answer"></textarea>
+      <label>Answer Explanation</label><textarea id="qExplanation" placeholder="Explain the answer (optional)"></textarea>
+      <label>Marks</label><input type="number" id="qMarks" min="0.5" step="0.5" value="1" required>
+      <label>Difficulty</label>
+      <select id="qDifficulty"><option>Easy</option><option selected>Medium</option><option>Hard</option></select>
+      <label>Source Year (optional)</label><input type="number" id="qYear" min="2000" max="2100" placeholder="e.g. 2026">
+      <label>Exam Session (optional)</label><input id="qSession" placeholder="e.g. Board Exam / Sample Paper">
+      <button type="submit" id="saveQuestionButton">Save Question</button>
+      <button type="button" class="secondary" id="cancelQuestionButton">Cancel</button>
+      <div id="questionFormMessage" class="form-message" role="status"></div>
+    </form>
+    <hr style="border:0;border-top:1px solid #dbe4f0;margin:22px 0">
+    <h3>My Subject Questions</h3>
+    <label>Search questions</label><input id="questionSearch" placeholder="Search question, chapter or topic">
+    <label>Filter by approval status</label>
+    <select id="questionStatus">
+      <option value="all">All statuses</option>
+      <option value="pending">Pending</option>
+      <option value="approved">Approved</option>
+      <option value="rejected">Rejected</option>
+    </select>
+    <div id="questionListMessage" class="message"></div>
+    <div id="questionList"></div>
+  `;
+  root.appendChild(panel);
+
+  const form=panel.querySelector("#questionForm");
+  const type=panel.querySelector("#qType");
+  const mcqFields=panel.querySelector("#mcqFields");
+
+  type.addEventListener("change",()=>{
+    mcqFields.hidden=type.value!=="MCQ";
   });
 
-  // LOGOUT
-  document.getElementById("logoutButton")
-    .addEventListener("click", async () => {
+  panel.querySelector("#showAddQuestion").addEventListener("click",()=>{
+    form.hidden=!form.hidden;
+  });
+  panel.querySelector("#cancelQuestionButton").addEventListener("click",()=>{
+    form.reset();
+    form.hidden=true;
+    mcqFields.hidden=false;
+    panel.querySelector("#questionFormMessage").textContent="";
+  });
 
-      const { error } = await supabase.auth.signOut();
+  const list=panel.querySelector("#questionList");
+  const listMessage=panel.querySelector("#questionListMessage");
+  let cachedQuestions=[];
 
-      if (error) {
-        showDashboardMessage(error.message);
-        return;
-      }
+  async function loadQuestions(){
+    list.replaceChildren();
+    listMessage.textContent="Loading questions...";
 
-      loginForm.reset();
-      showLogin();
+    try{
+      const {data,error}=await supabase
+        .from("questions")
+        .select("id,question_text,question_type,options,correct_answer,answer_explanation,marks,difficulty,chapter,topic,source_year,exam_session,approval_status,created_at")
+        .eq("subject_id",subject.id)
+        .order("created_at",{ascending:false});
+      if(error) throw error;
 
-      showLoginMessage(
-        "You have successfully logged out.",
-        "success"
-      );
+      cachedQuestions=data||[];
+      renderQuestions();
+    }catch(error){
+      listMessage.textContent="Unable to load questions: "+error.message;
+      listMessage.className="message error";
+    }
+  }
 
+  function renderQuestions(){
+    list.replaceChildren();
+    const term=panel.querySelector("#questionSearch").value.toLowerCase();
+    const status=panel.querySelector("#questionStatus").value;
+
+    const filtered=cachedQuestions.filter(q=>{
+      const text=[q.question_text,q.chapter,q.topic].join(" ").toLowerCase();
+      return text.includes(term)&&(status==="all"||q.approval_status===status);
     });
 
-  // RESTORE EXISTING LOGIN SESSION
-  const { data: sessionData, error: sessionError } =
-    await supabase.auth.getSession();
-
-  if (sessionError) {
-
-    showLoginMessage(sessionError.message);
-
-  } else if (sessionData.session) {
-
-    await showDashboard(sessionData.session.user);
-
-  }
-
-  // RESPOND TO LOGOUT EVENTS IN OTHER BROWSER TABS
-  supabase.auth.onAuthStateChange((event, session) => {
-
-    if (event === "SIGNED_OUT") {
-      showLogin();
+    if(!filtered.length){
+      listMessage.textContent="No matching questions found.";
+      listMessage.className="message";
+      return;
     }
 
-  });
-</script>
+    filtered.forEach((q,index)=>{
+      const item=document.createElement("div");
+      item.className="question-item";
 
+      const title=document.createElement("h4");
+      title.textContent=(index+1)+". "+q.question_text;
+
+      const meta=document.createElement("div");
+      meta.className="question-meta";
+      meta.textContent=
+        "Chapter: "+(q.chapter||"-")+
+        " | Topic: "+(q.topic||"-")+
+        " | Type: "+(q.question_type||"-")+
+        " | Marks: "+q.marks+
+        " | Difficulty: "+(q.difficulty||"-")+
+        " | Status: "+(q.approval_status||"pending");
+
+      item.append(title,meta);
+
+      if(Array.isArray(q.options)&&q.options.length){
+        const options=document.createElement("p");
+        options.textContent="Options: "+q.options.map((v,i)=>String.fromCharCode(65+i)+". "+v).join(" | ");
+        item.appendChild(options);
+      }
+
+      const answer=document.createElement("p");
+      answer.textContent="Correct Answer: "+(q.correct_answer||"-");
+      item.appendChild(answer);
+
+      if(q.answer_explanation){
+        const explanation=document.createElement("p");
+        explanation.textContent="Explanation: "+q.answer_explanation;
+        item.appendChild(explanation);
+      }
+
+      list.appendChild(item);
+    });
+
+    listMessage.textContent="Showing "+filtered.length+" question(s).";
+    listMessage.className="message success";
+  }
+
+  panel.querySelector("#questionSearch").addEventListener("input",renderQuestions);
+  panel.querySelector("#questionStatus").addEventListener("change",renderQuestions);
+
+  form.addEventListener("submit",async event=>{
+    event.preventDefault();
+    const save=panel.querySelector("#saveQuestionButton");
+    save.disabled=true;
+    save.textContent="Saving question...";
+    message("questionFormMessage","Saving question...","success");
+
+    try{
+      const questionType=type.value;
+      let options=null;
+
+      if(questionType==="MCQ"){
+        options=[
+          panel.querySelector("#qA").value.trim(),
+          panel.querySelector("#qB").value.trim(),
+          panel.querySelector("#qC").value.trim(),
+          panel.querySelector("#qD").value.trim()
+        ];
+        if(options.some(x=>!x)) throw new Error("Please enter all four MCQ options.");
+      }
+
+      const yearValue=panel.querySelector("#qYear").value;
+
+      const record={
+        subject_id:Number(subject.id),
+        question_type:questionType,
+        question_text:panel.querySelector("#qText").value.trim(),
+        options,
+        correct_answer:panel.querySelector("#qAnswer").value.trim(),
+        answer_explanation:panel.querySelector("#qExplanation").value.trim()||null,
+        marks:Number(panel.querySelector("#qMarks").value),
+        difficulty:panel.querySelector("#qDifficulty").value,
+        chapter:panel.querySelector("#qChapter").value.trim(),
+        topic:panel.querySelector("#qTopic").value.trim()||null,
+        source_year:yearValue?Number(yearValue):null,
+        exam_session:panel.querySelector("#qSession").value.trim()||null,
+        approval_status:"pending",
+        created_by:user.id
+      };
+
+      const {error}=await supabase.from("questions").insert(record);
+      if(error) throw error;
+
+      message("questionFormMessage","Question saved successfully and submitted as Pending approval.","success");
+      form.reset();
+      form.hidden=true;
+      mcqFields.hidden=false;
+      await loadQuestions();
+    }catch(error){
+      message("questionFormMessage",error.message||"Unable to save question.","error");
+    }finally{
+      save.disabled=false;
+      save.textContent="Save Question";
+    }
+  });
+
+  await loadQuestions();
+}
+
+/* ADMIN DASHBOARD FUNCTIONS */
+async function setupAdmin(){
+  const loadUsersButton=$("loadUsersButton");
+  const usersMessage=$("usersMessage");
+  const usersContainer=$("usersTableContainer");
+
+  loadUsersButton.addEventListener("click",async()=>{
+    loadUsersButton.disabled=true;
+    usersContainer.replaceChildren();
+    usersMessage.textContent="Loading users...";
+    try{
+      const {data,error}=await supabase.from("profiles")
+        .select("full_name,role,class_level,section").order("full_name");
+      if(error) throw error;
+      if(!data?.length){usersMessage.textContent="No registered users found.";return;}
+
+      const table=document.createElement("table");
+      table.className="user-table";
+      const head=document.createElement("tr");
+      ["Name","Role","Class","Section"].forEach(v=>{
+        const th=document.createElement("th");th.textContent=v;head.appendChild(th);
+      });
+      const thead=document.createElement("thead");thead.appendChild(head);table.appendChild(thead);
+      const tbody=document.createElement("tbody");
+      data.forEach(u=>{
+        const tr=document.createElement("tr");
+        [u.full_name||"-",u.role||"-",u.class_level||"-",u.section||"-"].forEach(v=>{
+          const td=document.createElement("td");td.textContent=v;tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);usersContainer.appendChild(table);
+      usersMessage.textContent="Successfully loaded "+data.length+" registered users.";
+      usersMessage.className="message success";
+    }catch(error){usersMessage.textContent=error.message;usersMessage.className="message error";}
+    finally{loadUsersButton.disabled=false;}
+  });
+
+  const newRole=$("newUserRole");
+  const studentFields=$("studentFields");
+  function toggleStudent(){
+    const isStudent=newRole.value==="student";
+    studentFields.hidden=!isStudent;
+    $("newUserClass").required=isStudent;
+  }
+  newRole.addEventListener("change",toggleStudent);
+  toggleStudent();
+
+  $("createUserForm").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const btn=$("createUserButton");
+    btn.disabled=true;
+    message("createUserMessage","Creating account...","success");
+    try{
+      const details={
+        full_name:$("newUserName").value.trim(),
+        email:$("newUserEmail").value.trim(),
+        password:$("newUserPassword").value,
+        role:newRole.value,
+        class_level:newRole.value==="student"?$("newUserClass").value:null,
+        section:newRole.value==="student"?$("newUserSection").value.trim():null
+      };
+      const {data,error}=await supabase.functions.invoke("create-user",{body:details});
+      if(error) throw error;
+      if(data?.error) throw new Error(data.error);
+      message("createUserMessage","Account created successfully!","success");
+      $("createUserForm").reset();toggleStudent();
+      loadUsersButton.click();
+    }catch(error){message("createUserMessage",error.message,"error");}
+    finally{btn.disabled=false;}
+  });
+
+  const teacherSelect=$("allocationTeacher");
+  const subjectSelect=$("allocationSubjects");
+  const allocationMessage=$("allocationMessage");
+  const allocationsMessage=$("allocationsMessage");
+  const allocationsContainer=$("allocationsTableContainer");
+  let teachers=[],subjects=[];
+
+  async function loadOptions(){
+    try{
+      const [t,s]=await Promise.all([
+        supabase.from("profiles").select("id,full_name").eq("role","teacher").order("full_name"),
+        supabase.from("subjects").select("id,subject_code,subject_name,classes").order("subject_code")
+      ]);
+      if(t.error)throw t.error;if(s.error)throw s.error;
+      teachers=t.data||[];subjects=s.data||[];
+      teacherSelect.replaceChildren();
+      const placeholder=document.createElement("option");
+      placeholder.value="";placeholder.textContent="Select a teacher";teacherSelect.appendChild(placeholder);
+      teachers.forEach(t=>{
+        const o=document.createElement("option");o.value=t.id;o.textContent=t.full_name;teacherSelect.appendChild(o);
+      });
+      subjectSelect.replaceChildren();
+      subjects.forEach(s=>{
+        const o=document.createElement("option");o.value=s.id;
+        o.textContent=s.subject_code+" - "+s.subject_name+" ("+(s.classes||[]).join(", ")+")";
+        subjectSelect.appendChild(o);
+      });
+    }catch(error){message("allocationMessage","Unable to load options: "+error.message,"error");}
+  }
+
+  async function loadAllocations(){
+    const btn=$("loadAllocationsButton");
+    btn.disabled=true;allocationsContainer.replaceChildren();
+    allocationsMessage.textContent="Loading allocations...";
+    try{
+      const {data,error}=await supabase.from("teacher_subjects")
+        .select("id,teacher_id,subject_id").order("id");
+      if(error)throw error;
+      if(!data?.length){allocationsMessage.textContent="No subject allocations found.";return;}
+
+      const table=document.createElement("table");table.className="user-table";
+      const headers=["Teacher","Subject Code","Subject","Classes","Action"];
+      const trh=document.createElement("tr");
+      headers.forEach(h=>{const th=document.createElement("th");th.textContent=h;trh.appendChild(th);});
+      const thead=document.createElement("thead");thead.appendChild(trh);table.appendChild(thead);
+      const tbody=document.createElement("tbody");
+
+      data.forEach(a=>{
+        const teacher=teachers.find(t=>t.id===a.teacher_id);
+        const subject=subjects.find(s=>Number(s.id)===Number(a.subject_id));
+        const tr=document.createElement("tr");
+        [teacher?.full_name||"Unknown",subject?.subject_code||"-",subject?.subject_name||"-",(subject?.classes||[]).join(", ")].forEach(v=>{
+          const td=document.createElement("td");td.textContent=v;tr.appendChild(td);
+        });
+        const action=document.createElement("td");
+        const remove=document.createElement("button");remove.className="danger";remove.textContent="Remove";
+        remove.addEventListener("click",async()=>{
+          if(!confirm("Remove this subject assignment?"))return;
+          remove.disabled=true;
+          const {error}=await supabase.from("teacher_subjects").delete().eq("id",a.id);
+          if(error){message("allocationsMessage",error.message,"error");remove.disabled=false;}
+          else await loadAllocations();
+        });
+        action.appendChild(remove);tr.appendChild(action);tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);allocationsContainer.appendChild(table);
+      allocationsMessage.textContent="Successfully loaded "+data.length+" subject assignment(s).";
+      allocationsMessage.className="message success";
+    }catch(error){message("allocationsMessage",error.message,"error");}
+    finally{btn.disabled=false;}
+  }
+
+  $("allocationForm").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const teacherId=teacherSelect.value;
+    const selected=[...subjectSelect.selectedOptions].map(o=>Number(o.value)).filter(Boolean);
+    if(!teacherId||!selected.length){message("allocationMessage","Select a teacher and at least one subject.","error");return;}
+    const btn=$("assignSubjectsButton");btn.disabled=true;
+    try{
+      const {data:existing,error}=await supabase.from("teacher_subjects")
+        .select("subject_id").eq("teacher_id",teacherId);
+      if(error)throw error;
+      const existingIds=new Set((existing||[]).map(x=>Number(x.subject_id)));
+      const rows=selected.filter(id=>!existingIds.has(id)).map(id=>({teacher_id:teacherId,subject_id:id}));
+      if(!rows.length){message("allocationMessage","All selected subjects are already assigned.","error");return;}
+      const {error:insertError}=await supabase.from("teacher_subjects").insert(rows);
+      if(insertError)throw insertError;
+      message("allocationMessage",rows.length+" subject(s) assigned successfully!","success");
+      subjectSelect.selectedIndex=-1;
+      await loadAllocations();
+    }catch(error){message("allocationMessage",error.message,"error");}
+    finally{btn.disabled=false;}
+  });
+
+  $("loadAllocationsButton").addEventListener("click",loadAllocations);
+  await loadOptions();
+}
+
+/* LOGIN */
+loginForm.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const btn=$("loginButton");btn.disabled=true;btn.textContent="Signing in...";
+  message("loginMessage","Checking your login details...","success");
+  try{
+    const {data,error}=await supabase.auth.signInWithPassword({
+      email:$("email").value.trim(),password:$("password").value
+    });
+    if(error)throw error;
+    await showDashboard(data.user);
+  }catch(error){
+    showLogin();message("loginMessage",error.message,"error");
+  }finally{btn.disabled=false;btn.textContent="Login";}
+});
+
+/* LOGOUT */
+$("logoutButton").addEventListener("click",async()=>{
+  const {error}=await supabase.auth.signOut();
+  if(error){showDashboardMessage(error.message,"error");return;}
+  loginForm.reset();showLogin();
+  message("loginMessage","You have successfully logged out.","success");
+});
+
+/* RESTORE SESSION */
+const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+if(sessionError)message("loginMessage",sessionError.message,"error");
+else if(sessionData.session)await showDashboard(sessionData.session.user);
+
+supabase.auth.onAuthStateChange(event=>{
+  if(event==="SIGNED_OUT")showLogin();
+});
+</script>
 </body>
 </html>
