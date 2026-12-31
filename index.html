@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#102448">
-  <title>Login | Peta Suresh - CBSE Computer Education</title>
+  <title>Peta Suresh | CBSE Computer Education</title>
 
   <style>
     * { box-sizing: border-box; }
@@ -58,7 +58,7 @@
     }
 
     .login-card, .dashboard {
-      max-width: 650px;
+      max-width: 750px;
       margin: auto;
       background: white;
       padding: 30px;
@@ -88,6 +88,10 @@
       background: white;
     }
 
+    select[multiple] {
+      min-height: 180px;
+    }
+
     input:focus, select:focus {
       outline: 2px solid #3478d4;
       border-color: #3478d4;
@@ -96,12 +100,12 @@
     button {
       width: 100%;
       padding: 13px;
-      margin-top: 22px;
+      margin-top: 18px;
       background: #17458a;
       color: white;
       border: none;
       border-radius: 8px;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: bold;
       cursor: pointer;
     }
@@ -177,7 +181,6 @@
     }
 
     .admin-form h3 { color: #17458a; }
-    .admin-form button { margin-top: 18px; }
 
     .form-message {
       margin-top: 12px;
@@ -206,6 +209,35 @@
 
     .refresh-users { margin-top: 12px; }
 
+    .allocation-panel {
+      margin-top: 22px;
+      padding: 20px;
+      background: #f8faff;
+      border: 1px solid #cbd9ee;
+      border-radius: 12px;
+    }
+
+    .allocation-panel h3 {
+      color: #17458a;
+      margin-top: 0;
+    }
+
+    .allocation-note {
+      color: #64748b;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .remove-button {
+      width: auto;
+      margin: 0;
+      padding: 8px 12px;
+      background: #b42318;
+      font-size: 12px;
+    }
+
+    .remove-button:hover { background: #8f1d15; }
+
     footer {
       text-align: center;
       background: #102448;
@@ -219,8 +251,8 @@
 
     @media(max-width: 600px) {
       .hero h1 { font-size: 24px; }
-      .login-card, .dashboard { padding: 23px; }
-      .admin-panel { overflow-x: auto; }
+      .login-card, .dashboard { padding: 20px; }
+      .admin-panel, .allocation-panel { overflow-x: auto; }
       .user-table { min-width: 450px; }
     }
   </style>
@@ -265,7 +297,7 @@
     </form>
 
     <div id="loginMessage" class="message"
-         role="status" aria-live="polite"></div>
+      role="status" aria-live="polite"></div>
 
     <p class="hint">
       Login access is provided by the school administrator.
@@ -285,7 +317,7 @@
     <div id="roleFeatures"></div>
 
     <div id="dashboardMessage" class="message"
-         role="status" aria-live="polite"></div>
+      role="status" aria-live="polite"></div>
 
     <button type="button" class="logout" id="logoutButton">
       Logout
@@ -321,6 +353,11 @@
   function showLogin() {
     loginSection.hidden = false;
     dashboardSection.hidden = true;
+  }
+
+  function setMessage(element, message, type = "error") {
+    element.textContent = message;
+    element.className = "form-message " + type;
   }
 
   async function showDashboard(user) {
@@ -385,7 +422,6 @@
               <h3>Create Teacher / Student Account</h3>
 
               <form id="createUserForm">
-
                 <label for="newUserRole">Account Type</label>
                 <select id="newUserRole" required>
                   <option value="teacher">Teacher</option>
@@ -437,6 +473,53 @@
 
             <div id="usersMessage" class="message"></div>
             <div id="usersTableContainer"></div>
+          </div>
+
+          <div class="allocation-panel">
+            <h3>Teacher – Subject Allocation</h3>
+
+            <p class="allocation-note">
+              Select a teacher and assign one or more CBSE subjects.
+              Hold Ctrl (Windows) while clicking to select multiple subjects.
+            </p>
+
+            <form id="allocationForm">
+
+              <label for="allocationTeacher">
+                Select Teacher
+              </label>
+
+              <select id="allocationTeacher" required>
+                <option value="">Loading teachers...</option>
+              </select>
+
+              <label for="allocationSubjects">
+                Select Subjects
+              </label>
+
+              <select id="allocationSubjects" multiple required>
+                <option value="">Loading subjects...</option>
+              </select>
+
+              <button type="submit" id="assignSubjectsButton">
+                Assign Selected Subjects
+              </button>
+
+              <div id="allocationMessage"
+                class="form-message"
+                role="status" aria-live="polite"></div>
+            </form>
+
+            <hr style="border:0;border-top:1px solid #dbe4f0;margin:25px 0">
+
+            <h3>Assigned Subjects</h3>
+
+            <button type="button" id="loadAllocationsButton">
+              View Teacher Allocations
+            </button>
+
+            <div id="allocationsMessage" class="message"></div>
+            <div id="allocationsTableContainer"></div>
           </div>
         `,
 
@@ -499,14 +582,10 @@
             const table = document.createElement("table");
             table.className = "user-table";
 
-            const headings = [
-              "Name", "Role", "Class", "Section"
-            ];
-
             const thead = document.createElement("thead");
             const headerRow = document.createElement("tr");
 
-            headings.forEach(heading => {
+            ["Name", "Role", "Class", "Section"].forEach(heading => {
               const th = document.createElement("th");
               th.textContent = heading;
               headerRow.appendChild(th);
@@ -553,7 +632,7 @@
           }
         });
 
-        // Show or hide student class and section fields
+        // Student fields
         const createUserForm =
           document.getElementById("createUserForm");
 
@@ -574,15 +653,11 @@
 
         function toggleStudentFields() {
           const isStudent = newUserRole.value === "student";
-
           studentFields.hidden = !isStudent;
           newUserClass.required = isStudent;
         }
 
-        newUserRole.addEventListener(
-          "change", toggleStudentFields
-        );
-
+        newUserRole.addEventListener("change", toggleStudentFields);
         toggleStudentFields();
 
         // Create Teacher / Student account
@@ -592,8 +667,7 @@
           createUserButton.disabled = true;
           createUserButton.textContent = "Creating account...";
 
-          createUserMessage.textContent = "Please wait...";
-          createUserMessage.className = "form-message";
+          setMessage(createUserMessage, "Please wait...", "success");
 
           try {
             const userDetails = {
@@ -631,13 +705,10 @@
                   typeof error.context.json === "function") {
                 try {
                   const responseBody = await error.context.json();
-
                   if (responseBody.error) {
                     errorMessage = responseBody.error;
                   }
-                } catch {
-                  // Keep the original error message.
-                }
+                } catch {}
               }
 
               throw new Error(errorMessage);
@@ -647,11 +718,11 @@
               throw new Error(data.error);
             }
 
-            createUserMessage.textContent =
-              "Account created successfully!";
-
-            createUserMessage.className =
-              "form-message success";
+            setMessage(
+              createUserMessage,
+              "Account created successfully!",
+              "success"
+            );
 
             createUserForm.reset();
             toggleStudentFields();
@@ -659,17 +730,392 @@
             document.getElementById("loadUsersButton").click();
 
           } catch (error) {
-            createUserMessage.textContent =
-              error.message || "Unable to create account.";
-
-            createUserMessage.className =
-              "form-message error";
+            setMessage(
+              createUserMessage,
+              error.message || "Unable to create account.",
+              "error"
+            );
 
           } finally {
             createUserButton.disabled = false;
             createUserButton.textContent = "Create User";
           }
         });
+
+        // Teacher and subject allocation
+        const teacherSelect =
+          document.getElementById("allocationTeacher");
+
+        const subjectSelect =
+          document.getElementById("allocationSubjects");
+
+        const allocationForm =
+          document.getElementById("allocationForm");
+
+        const assignButton =
+          document.getElementById("assignSubjectsButton");
+
+        const allocationMessage =
+          document.getElementById("allocationMessage");
+
+        const allocationsMessage =
+          document.getElementById("allocationsMessage");
+
+        const allocationsContainer =
+          document.getElementById("allocationsTableContainer");
+
+        let availableTeachers = [];
+        let availableSubjects = [];
+
+        // Load registered teachers and subjects
+        async function loadAllocationOptions() {
+          teacherSelect.innerHTML =
+            '<option value="">Loading teachers...</option>';
+
+          subjectSelect.innerHTML = "";
+
+          try {
+            const [teacherResult, subjectResult] =
+              await Promise.all([
+                supabase
+                  .from("profiles")
+                  .select("id, full_name")
+                  .eq("role", "teacher")
+                  .order("full_name"),
+
+                supabase
+                  .from("subjects")
+                  .select("id, subject_code, subject_name, classes")
+                  .order("subject_code")
+              ]);
+
+            if (teacherResult.error) throw teacherResult.error;
+            if (subjectResult.error) throw subjectResult.error;
+
+            availableTeachers = teacherResult.data || [];
+            availableSubjects = subjectResult.data || [];
+
+            teacherSelect.replaceChildren();
+
+            const teacherPlaceholder =
+              document.createElement("option");
+
+            teacherPlaceholder.value = "";
+            teacherPlaceholder.textContent = "Select a teacher";
+
+            teacherSelect.appendChild(teacherPlaceholder);
+
+            availableTeachers.forEach(teacher => {
+              const option = document.createElement("option");
+
+              option.value = teacher.id;
+              option.textContent =
+                teacher.full_name || "Unnamed Teacher";
+
+              teacherSelect.appendChild(option);
+            });
+
+            subjectSelect.replaceChildren();
+
+            availableSubjects.forEach(subject => {
+              const option = document.createElement("option");
+
+              option.value = subject.id;
+
+              const classes = Array.isArray(subject.classes)
+                ? subject.classes.join(", ")
+                : "";
+
+              option.textContent =
+                subject.subject_code + " - " +
+                subject.subject_name + " (" + classes + ")";
+
+              subjectSelect.appendChild(option);
+            });
+
+            if (availableTeachers.length === 0) {
+              teacherSelect.innerHTML =
+                '<option value="">No teachers registered</option>';
+            }
+
+            if (availableSubjects.length === 0) {
+              subjectSelect.innerHTML =
+                '<option value="">No subjects available</option>';
+            }
+
+          } catch (error) {
+            teacherSelect.innerHTML =
+              '<option value="">Unable to load teachers</option>';
+
+            setMessage(
+              allocationMessage,
+              "Unable to load allocation options: " + error.message,
+              "error"
+            );
+          }
+        }
+
+        // Assign multiple subjects to one teacher
+        allocationForm.addEventListener("submit", async (event) => {
+          event.preventDefault();
+
+          const teacherId = teacherSelect.value;
+
+          const selectedSubjectIds = Array.from(
+            subjectSelect.selectedOptions
+          )
+            .map(option => Number(option.value))
+            .filter(id => Number.isInteger(id) && id > 0);
+
+          if (!teacherId) {
+            setMessage(
+              allocationMessage,
+              "Please select a teacher.",
+              "error"
+            );
+            return;
+          }
+
+          if (selectedSubjectIds.length === 0) {
+            setMessage(
+              allocationMessage,
+              "Please select at least one subject.",
+              "error"
+            );
+            return;
+          }
+
+          assignButton.disabled = true;
+          assignButton.textContent = "Assigning subjects...";
+
+          setMessage(
+            allocationMessage,
+            "Saving subject assignments...",
+            "success"
+          );
+
+          try {
+            // Check existing assignments to avoid duplicates
+            const { data: existing, error: existingError } =
+              await supabase
+                .from("teacher_subjects")
+                .select("subject_id")
+                .eq("teacher_id", teacherId);
+
+            if (existingError) throw existingError;
+
+            const existingIds = new Set(
+              (existing || []).map(item => Number(item.subject_id))
+            );
+
+            const newAssignments = selectedSubjectIds
+              .filter(id => !existingIds.has(id))
+              .map(subjectId => ({
+                teacher_id: teacherId,
+                subject_id: subjectId
+              }));
+
+            if (newAssignments.length === 0) {
+              setMessage(
+                allocationMessage,
+                "All selected subjects are already assigned to this teacher.",
+                "error"
+              );
+              return;
+            }
+
+            const { error: insertError } = await supabase
+              .from("teacher_subjects")
+              .insert(newAssignments);
+
+            if (insertError) throw insertError;
+
+            setMessage(
+              allocationMessage,
+              newAssignments.length +
+                " subject(s) assigned successfully!",
+              "success"
+            );
+
+            subjectSelect.selectedIndex = -1;
+
+            await loadAllocations();
+
+          } catch (error) {
+            setMessage(
+              allocationMessage,
+              "Assignment failed: " + error.message,
+              "error"
+            );
+
+          } finally {
+            assignButton.disabled = false;
+            assignButton.textContent = "Assign Selected Subjects";
+          }
+        });
+
+        // Display teacher allocations
+        async function loadAllocations() {
+          const loadButton =
+            document.getElementById("loadAllocationsButton");
+
+          loadButton.disabled = true;
+          loadButton.textContent = "Loading allocations...";
+
+          allocationsMessage.textContent = "";
+          allocationsContainer.replaceChildren();
+
+          try {
+            const { data: assignments, error } = await supabase
+              .from("teacher_subjects")
+              .select("id, teacher_id, subject_id")
+              .order("id");
+
+            if (error) throw error;
+
+            if (!assignments || assignments.length === 0) {
+              allocationsMessage.textContent =
+                "No subject allocations found.";
+
+              allocationsMessage.className = "message";
+              return;
+            }
+
+            const teacherMap = new Map(
+              availableTeachers.map(teacher => [
+                teacher.id,
+                teacher.full_name
+              ])
+            );
+
+            const subjectMap = new Map(
+              availableSubjects.map(subject => [
+                Number(subject.id),
+                subject
+              ])
+            );
+
+            const table = document.createElement("table");
+            table.className = "user-table";
+
+            const thead = document.createElement("thead");
+            const headerRow = document.createElement("tr");
+
+            ["Teacher", "Subject Code", "Subject", "Classes", "Action"]
+              .forEach(heading => {
+                const th = document.createElement("th");
+                th.textContent = heading;
+                headerRow.appendChild(th);
+              });
+
+            thead.appendChild(headerRow);
+            table.appendChild(thead);
+
+            const tbody = document.createElement("tbody");
+
+            assignments.forEach(assignment => {
+              const subject =
+                subjectMap.get(Number(assignment.subject_id));
+
+              const teacherName =
+                teacherMap.get(assignment.teacher_id) ||
+                "Unknown Teacher";
+
+              const row = document.createElement("tr");
+
+              const cells = [
+                teacherName,
+                subject?.subject_code || "-",
+                subject?.subject_name || "Unknown Subject",
+                Array.isArray(subject?.classes)
+                  ? subject.classes.join(", ")
+                  : "-"
+              ];
+
+              cells.forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+              });
+
+              const actionCell = document.createElement("td");
+
+              const removeButton = document.createElement("button");
+              removeButton.type = "button";
+              removeButton.className = "remove-button";
+              removeButton.textContent = "Remove";
+
+              removeButton.addEventListener("click", async () => {
+                const confirmed = window.confirm(
+                  "Remove this subject assignment for " +
+                  teacherName + "?"
+                );
+
+                if (!confirmed) return;
+
+                removeButton.disabled = true;
+                removeButton.textContent = "Removing...";
+
+                try {
+                  const { error: deleteError } = await supabase
+                    .from("teacher_subjects")
+                    .delete()
+                    .eq("id", assignment.id);
+
+                  if (deleteError) throw deleteError;
+
+                  setMessage(
+                    allocationsMessage,
+                    "Subject assignment removed successfully.",
+                    "success"
+                  );
+
+                  await loadAllocations();
+
+                } catch (error) {
+                  setMessage(
+                    allocationsMessage,
+                    "Unable to remove assignment: " + error.message,
+                    "error"
+                  );
+
+                  removeButton.disabled = false;
+                  removeButton.textContent = "Remove";
+                }
+              });
+
+              actionCell.appendChild(removeButton);
+              row.appendChild(actionCell);
+              tbody.appendChild(row);
+            });
+
+            table.appendChild(tbody);
+            allocationsContainer.appendChild(table);
+
+            allocationsMessage.textContent =
+              "Successfully loaded " + assignments.length +
+              " subject assignment(s).";
+
+            allocationsMessage.className = "message success";
+
+          } catch (error) {
+            setMessage(
+              allocationsMessage,
+              "Unable to load assignments: " + error.message,
+              "error"
+            );
+
+          } finally {
+            loadButton.disabled = false;
+            loadButton.textContent = "View Teacher Allocations";
+          }
+        }
+
+        document.getElementById("loadAllocationsButton")
+          .addEventListener("click", loadAllocations);
+
+        // Load allocation dropdowns when Admin dashboard opens
+        await loadAllocationOptions();
       }
 
       showDashboardMessage(
