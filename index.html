@@ -62,8 +62,14 @@ button:disabled{opacity:.6;cursor:wait}
 .approval-question h4{margin:0 0 10px;color:#17458a;line-height:1.5}
 .approval-question p{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
 .approval-question .question-meta{margin-bottom:10px}
-.approval-note{font-size:13px;color:#64748b;line-height:1.5}
-.allocation-note{color:#64748b;font-size:13px;line-height:1.5}
+.approval-note,.allocation-note{font-size:13px;color:#64748b;line-height:1.5}
+.practice-option{display:flex;align-items:flex-start;gap:10px;font-weight:normal;padding:9px;border:1px solid #dbe4f0;border-radius:7px;margin:8px 0;cursor:pointer}
+.practice-option input{width:auto;margin:2px 0 0}
+.practice-option span{line-height:1.5}
+.practice-feedback{padding:10px;margin-top:10px;border-radius:7px;background:#eaf7ee;line-height:1.5;font-size:14px}
+.practice-feedback.incorrect{background:#fff0f0}
+.result-card{background:#e7efff;padding:18px;border-radius:10px;margin-top:18px;text-align:center}
+.result-card h3{color:#17458a}
 footer{text-align:center;background:#102448;color:#dce8ff;padding:22px;font-size:13px;margin-top:50px}
 [hidden]{display:none!important}
 @media(max-width:600px){
@@ -250,14 +256,20 @@ async function showDashboard(user){
         </div>
         <div class="feature"><strong>Assessment Management</strong><br>Organise questions, marking schemes and practice tests.</div>`,
       student:`
-        <div class="feature"><strong>Student Dashboard</strong><br>Explore subjects and access learning resources.</div>
-        <div class="feature"><strong>Practice and Performance</strong><br>Practise questions and review your learning progress.</div>`
+        <div class="feature"><strong>Student Dashboard</strong><br>Explore your CBSE subjects and learning resources.</div>
+        <div class="question-panel">
+          <h3>Student Question Practice</h3>
+          <p class="allocation-note">Practise approved MCQs subject-wise and chapter-wise. Submit your answers to view your score and explanations.</p>
+          <div id="studentPracticeMessage" class="message">Loading your subjects...</div>
+          <div id="studentPracticeArea"></div>
+        </div>`
     };
 
     features.innerHTML=roleContent[role];
 
     if(role==="teacher") await loadTeacherSubjects(user);
     if(role==="admin") await setupAdmin();
+    if(role==="student") await setupStudentPractice(user,profile);
 
     showDashboardMessage("You are successfully logged in.","success");
   }catch(error){
@@ -556,6 +568,318 @@ async function buildQuestionBank(root,subject,user){
   await loadQuestions();
 }
 
+/* STUDENT QUESTION PRACTICE */
+async function setupStudentPractice(user,profile){
+  const msg=$("studentPracticeMessage");
+  const area=$("studentPracticeArea");
+
+  const classMap={"9":"IX","10":"X","11":"XI","12":"XII"};
+  const studentClass=classMap[String(profile.class_level||"").trim()];
+
+  if(!studentClass){
+    msg.textContent="Your class is not configured correctly. Please contact the administrator.";
+    msg.className="message error";
+    return;
+  }
+
+  try{
+    const {data:allSubjects,error}=await supabase
+      .from("subjects")
+      .select("id,subject_code,subject_name,classes")
+      .order("subject_code");
+
+    if(error)throw error;
+
+    const subjects=(allSubjects||[]).filter(s=>
+      Array.isArray(s.classes)&&s.classes.includes(studentClass)
+    );
+
+    if(!subjects.length){
+      msg.textContent="No subjects are available for Class "+studentClass+".";
+      msg.className="message";
+      return;
+    }
+
+    area.innerHTML=`
+      <label for="practiceSubject">Select Subject</label>
+      <select id="practiceSubject">
+        <option value="">Choose a subject</option>
+      </select>
+      <label for="practiceChapter">Select Chapter</label>
+      <select id="practiceChapter" disabled>
+        <option value="">Choose a chapter</option>
+      </select>
+      <button type="button" id="loadPracticeButton" disabled>Start Practice</button>
+      <div id="practiceQuestions"></div>
+    `;
+
+    const subjectSelect=$("practiceSubject");
+    const chapterSelect=$("practiceChapter");
+    const startButton=$("loadPracticeButton");
+    const questionArea=$("practiceQuestions");
+
+    subjects.forEach(subject=>{
+      const option=document.createElement("option");
+      option.value=subject.id;
+      option.textContent=subject.subject_code+" - "+subject.subject_name;
+      subjectSelect.appendChild(option);
+    });
+
+    let availableQuestions=[];
+    let practiceStartedAt=null;
+    let submitted=false;
+
+    subjectSelect.addEventListener("change",async()=>{
+      chapterSelect.replaceChildren();
+      questionArea.replaceChildren();
+      startButton.disabled=true;
+      chapterSelect.disabled=true;
+
+      const placeholder=document.createElement("option");
+      placeholder.value="";
+      placeholder.textContent="Choose a chapter";
+      chapterSelect.appendChild(placeholder);
+
+      if(!subjectSelect.value){
+        msg.textContent="Please select a subject.";
+        return;
+      }
+
+      msg.textContent="Loading approved MCQs...";
+      msg.className="message";
+
+      try{
+        const {data,error}=await supabase
+          .from("questions")
+          .select("id,question_text,question_type,options,correct_answer,answer_explanation,marks,chapter,topic")
+          .eq("subject_id",Number(subjectSelect.value))
+          .eq("approval_status","approved")
+          .eq("question_type","MCQ")
+          .order("created_at",{ascending:false});
+
+        if(error)throw error;
+
+        availableQuestions=(data||[]).filter(q=>
+          Array.isArray(q.options)&&q.options.length===4&&q.chapter
+        );
+
+        const chapters=[...new Set(
+          availableQuestions.map(q=>q.chapter.trim()).filter(Boolean)
+        )].sort((a,b)=>a.localeCompare(b));
+
+        chapters.forEach(chapter=>{
+          const option=document.createElement("option");
+          option.value=chapter;
+          option.textContent=chapter;
+          chapterSelect.appendChild(option);
+        });
+
+        chapterSelect.disabled=chapters.length===0;
+
+        msg.textContent=chapters.length
+          ?availableQuestions.length+" approved MCQ(s) available across "+chapters.length+" chapter(s)."
+          :"No approved MCQs are available for this subject yet.";
+        msg.className="message "+(chapters.length?"success":"");
+
+      }catch(error){
+        msg.textContent="Unable to load questions: "+error.message;
+        msg.className="message error";
+      }
+    });
+
+    chapterSelect.addEventListener("change",()=>{
+      startButton.disabled=!chapterSelect.value;
+      questionArea.replaceChildren();
+    });
+
+    startButton.addEventListener("click",()=>{
+      const chapter=chapterSelect.value;
+      const selected=availableQuestions.filter(q=>q.chapter.trim()===chapter);
+
+      if(!selected.length){
+        msg.textContent="No questions found in this chapter.";
+        return;
+      }
+
+      submitted=false;
+      practiceStartedAt=Date.now();
+      questionArea.replaceChildren();
+
+      const heading=document.createElement("h3");
+      heading.textContent="Practice Questions – "+chapter;
+      questionArea.appendChild(heading);
+
+      selected.forEach((q,index)=>{
+        const card=document.createElement("div");
+        card.className="question-item";
+
+        const title=document.createElement("h4");
+        title.textContent=(index+1)+". "+q.question_text;
+        card.appendChild(title);
+
+        q.options.forEach((option,i)=>{
+          const label=document.createElement("label");
+          label.className="practice-option";
+
+          const radio=document.createElement("input");
+          radio.type="radio";
+          radio.name="answer_"+q.id;
+          radio.value=String(i);
+          radio.required=true;
+
+          const optionText=document.createElement("span");
+          optionText.textContent=String.fromCharCode(65+i)+". "+option;
+
+          label.append(radio,optionText);
+          card.appendChild(label);
+        });
+
+        const feedback=document.createElement("div");
+        feedback.id="feedback_"+q.id;
+        feedback.hidden=true;
+        card.appendChild(feedback);
+
+        questionArea.appendChild(card);
+      });
+
+      const submit=document.createElement("button");
+      submit.type="button";
+      submit.textContent="Submit Answers";
+      questionArea.appendChild(submit);
+
+      submit.addEventListener("click",async()=>{
+        if(submitted)return;
+
+        const responses=[];
+        let score=0;
+        let totalMarks=0;
+        let unanswered=0;
+
+        for(const q of selected){
+          const chosen=questionArea.querySelector(
+            'input[name="answer_'+q.id+'"]:checked'
+          );
+
+          if(!chosen){
+            unanswered++;
+            continue;
+          }
+
+          const selectedIndex=Number(chosen.value);
+          const correctIndex=correctOptionIndex(q);
+
+          if(correctIndex<0||correctIndex>3){
+            msg.textContent="A question has an invalid correct-answer setting. Please inform your teacher.";
+            msg.className="message error";
+            return;
+          }
+
+          const isCorrect=selectedIndex===correctIndex;
+          const marks=Number(q.marks)||1;
+
+          if(isCorrect)score+=marks;
+          totalMarks+=marks;
+
+          responses.push({
+            question:q,
+            selectedIndex,
+            isCorrect
+          });
+        }
+
+        if(unanswered>0){
+          msg.textContent="Please answer all questions before submitting. Unanswered: "+unanswered;
+          msg.className="message error";
+          return;
+        }
+
+        submitted=true;
+        submit.disabled=true;
+        submit.textContent="Saving your answers...";
+
+        const seconds=Math.max(0,Math.round((Date.now()-practiceStartedAt)/1000));
+
+        const records=responses.map(r=>({
+          student_id:user.id,
+          question_id:r.question.id,
+          student_answer:r.question.options[r.selectedIndex],
+          time_taken_seconds:seconds
+        }));
+
+        try{
+          const {error}=await supabase
+            .from("practice_results")
+            .insert(records);
+
+          if(error)throw error;
+
+          responses.forEach(r=>{
+            const feedback=$("feedback_"+r.question.id);
+            const correctIndex=correctOptionIndex(r.question);
+            const correctText=r.question.options[correctIndex];
+
+            feedback.hidden=false;
+            feedback.className="practice-feedback"+(r.isCorrect?"":" incorrect");
+            feedback.textContent=
+              (r.isCorrect?"Correct! ":"Incorrect. ")+
+              "Correct answer: "+String.fromCharCode(65+correctIndex)+". "+correctText+
+              (r.question.answer_explanation
+                ?" Explanation: "+r.question.answer_explanation
+                :"");
+          });
+
+          const result=document.createElement("div");
+          result.className="result-card";
+
+          const resultTitle=document.createElement("h3");
+          resultTitle.textContent="Your Practice Result";
+
+          const resultText=document.createElement("p");
+          resultText.textContent=
+            "Correct answers: "+responses.filter(r=>r.isCorrect).length+
+            " out of "+selected.length+
+            " | Score: "+score+" / "+totalMarks+
+            " | Time: "+seconds+" seconds";
+
+          result.append(resultTitle,resultText);
+          questionArea.appendChild(result);
+
+          submit.textContent="Practice Completed";
+          msg.textContent="Your answers were saved successfully.";
+          msg.className="message success";
+
+        }catch(error){
+          submitted=false;
+          submit.disabled=false;
+          submit.textContent="Submit Answers";
+          msg.textContent="Unable to save your answers: "+error.message;
+          msg.className="message error";
+        }
+      });
+    });
+
+    msg.textContent="Your Class "+studentClass+" subjects are ready. Select a subject to begin.";
+    msg.className="message success";
+
+  }catch(error){
+    msg.textContent="Unable to load student practice: "+error.message;
+    msg.className="message error";
+  }
+
+  function correctOptionIndex(question){
+    const answer=String(question.correct_answer||"").trim();
+
+    const match=answer.match(/(?:option\s*)?([A-D])\b/i);
+    if(match){
+      return match[1].toUpperCase().charCodeAt(0)-65;
+    }
+
+    return question.options.findIndex(option=>
+      String(option).trim().toLowerCase()===answer.toLowerCase()
+    );
+  }
+}
+
 /* ADMIN DASHBOARD FUNCTIONS */
 async function setupAdmin(){
   const loadUsersButton=$("loadUsersButton");
@@ -787,8 +1111,6 @@ async function setupAdmin(){
 
   $("loadAllocationsButton").addEventListener("click",loadAllocations);
   await loadOptions();
-
-  /* Start administrator question approval module */
   await setupQuestionApprovals();
 }
 
@@ -925,7 +1247,6 @@ async function setupQuestionApprovals(){
 
   async function changeApproval(questionId,newStatus,button){
     const actionText=newStatus==="approved"?"approve":"reject";
-
     if(!confirm("Are you sure you want to "+actionText+" this question?"))return;
 
     button.disabled=true;
