@@ -58,7 +58,7 @@
     }
 
     .login-card, .dashboard {
-      max-width: 470px;
+      max-width: 650px;
       margin: auto;
       background: white;
       padding: 30px;
@@ -79,15 +79,16 @@
       font-size: 14px;
     }
 
-    input {
+    input, select {
       width: 100%;
       padding: 13px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       font-size: 15px;
+      background: white;
     }
 
-    input:focus {
+    input:focus, select:focus {
       outline: 2px solid #3478d4;
       border-color: #3478d4;
     }
@@ -152,11 +153,58 @@
 
     .feature strong { color: #17458a; }
 
-    .logout {
-      background: #64748b;
+    .logout { background: #64748b; }
+    .logout:hover { background: #475569; }
+
+    .admin-panel {
+      margin-top: 20px;
+      padding: 20px;
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px solid #dbe4f0;
     }
 
-    .logout:hover { background: #475569; }
+    .admin-panel h3 {
+      color: #17458a;
+      margin-top: 0;
+    }
+
+    .admin-form {
+      margin-top: 20px;
+      padding: 18px;
+      background: #f3f6fc;
+      border-radius: 10px;
+    }
+
+    .admin-form h3 { color: #17458a; }
+    .admin-form button { margin-top: 18px; }
+
+    .form-message {
+      margin-top: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .user-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      font-size: 14px;
+    }
+
+    .user-table th, .user-table td {
+      padding: 11px;
+      border: 1px solid #dbe4f0;
+      text-align: left;
+    }
+
+    .user-table th {
+      background: #e7efff;
+      color: #17458a;
+    }
+
+    .refresh-users { margin-top: 12px; }
 
     footer {
       text-align: center;
@@ -166,57 +214,14 @@
       font-size: 13px;
       margin-top: 50px;
     }
-    .admin-panel {
-  margin-top: 20px;
-  padding: 20px;
-  background: #ffffff;
-  border-radius: 12px;
-  border: 1px solid #dbe4f0;
-}
-
-.admin-panel h3 {
-  color: #17458a;
-  margin-top: 0;
-}
-
-.user-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 15px;
-  font-size: 14px;
-}
-
-.user-table th,
-.user-table td {
-  padding: 11px;
-  border: 1px solid #dbe4f0;
-  text-align: left;
-}
-
-.user-table th {
-  background: #e7efff;
-  color: #17458a;
-}
-
-.refresh-users {
-  margin-top: 12px;
-}
-
-@media(max-width: 600px) {
-  .admin-panel {
-    overflow-x: auto;
-  }
-
-  .user-table {
-    min-width: 450px;
-  }
-}
 
     [hidden] { display: none !important; }
 
     @media(max-width: 600px) {
       .hero h1 { font-size: 24px; }
       .login-card, .dashboard { padding: 23px; }
+      .admin-panel { overflow-x: auto; }
+      .user-table { min-width: 450px; }
     }
   </style>
 </head>
@@ -247,28 +252,20 @@
 
     <form id="loginForm">
       <label for="email">Email Address</label>
-      <input
-        type="email"
-        id="email"
+      <input type="email" id="email"
         placeholder="Enter your registered email"
-        autocomplete="username"
-        required
-      >
+        autocomplete="username" required>
 
       <label for="password">Password</label>
-      <input
-        type="password"
-        id="password"
+      <input type="password" id="password"
         placeholder="Enter your password"
-        autocomplete="current-password"
-        required
-      >
+        autocomplete="current-password" required>
 
       <button type="submit" id="loginButton">Login</button>
     </form>
 
-    <div id="loginMessage" class="message" role="status"
-         aria-live="polite"></div>
+    <div id="loginMessage" class="message"
+         role="status" aria-live="polite"></div>
 
     <p class="hint">
       Login access is provided by the school administrator.
@@ -343,7 +340,9 @@
       const role = profile.role;
 
       if (!["admin", "teacher", "student"].includes(role)) {
-        throw new Error("Your account has an invalid role. Contact the administrator.");
+        throw new Error(
+          "Your account has an invalid role. Contact the administrator."
+        );
       }
 
       document.getElementById("welcomeName").textContent =
@@ -367,133 +366,311 @@
       const features = document.getElementById("roleFeatures");
 
       const roleContent = {
-  admin: `
-    <div class="feature">
-      <strong>Admin Dashboard</strong><br>
-      Manage users, subjects, question banks and approvals.
-    </div>
+        admin: `
+          <div class="feature">
+            <strong>Admin Dashboard</strong><br>
+            Manage users, subjects, question banks and approvals.
+          </div>
 
-    <div class="feature">
-      <strong>Academic Management</strong><br>
-      Monitor teachers, learners and learning resources.
-    </div>
+          <div class="feature">
+            <strong>Academic Management</strong><br>
+            Monitor teachers, learners and learning resources.
+          </div>
 
-    <div class="admin-panel">
-      <h3>User Management</h3>
-      <p>View registered teachers and students.</p>
+          <div class="admin-panel">
+            <h3>User Management</h3>
+            <p>View registered users and create new accounts.</p>
 
-      <button type="button" id="loadUsersButton"
-        class="refresh-users">
-        View Registered Users
-      </button>
+            <div class="admin-form">
+              <h3>Create Teacher / Student Account</h3>
 
-      <div id="usersMessage" class="message"></div>
-      <div id="usersTableContainer"></div>
-    </div>
-  `,
+              <form id="createUserForm">
 
-  teacher: `
-    <div class="feature">
-      <strong>Teacher Dashboard</strong><br>
-      Prepare question banks and manage learning resources.
-    </div>
-    <div class="feature">
-      <strong>Assessment Management</strong><br>
-      Organise questions, marking schemes and practice tests.
-    </div>
-  `,
+                <label for="newUserRole">Account Type</label>
+                <select id="newUserRole" required>
+                  <option value="teacher">Teacher</option>
+                  <option value="student">Student</option>
+                </select>
 
-  student: `
-    <div class="feature">
-      <strong>Student Dashboard</strong><br>
-      Explore subjects and access learning resources.
-    </div>
-    <div class="feature">
-      <strong>Practice and Performance</strong><br>
-      Practise questions and review your learning progress.
-    </div>
-  `
-};
-      
+                <label for="newUserName">Full Name</label>
+                <input type="text" id="newUserName"
+                  placeholder="Enter full name" required>
+
+                <label for="newUserEmail">Email Address</label>
+                <input type="email" id="newUserEmail"
+                  placeholder="Enter email address" required>
+
+                <label for="newUserPassword">Temporary Password</label>
+                <input type="password" id="newUserPassword"
+                  placeholder="Minimum 8 characters"
+                  minlength="8" required>
+
+                <div id="studentFields">
+                  <label for="newUserClass">Class</label>
+                  <select id="newUserClass">
+                    <option value="">Select Class</option>
+                    <option value="9">IX</option>
+                    <option value="10">X</option>
+                    <option value="11">XI</option>
+                    <option value="12">XII</option>
+                  </select>
+
+                  <label for="newUserSection">Section</label>
+                  <input type="text" id="newUserSection"
+                    placeholder="Enter section">
+                </div>
+
+                <button type="submit" id="createUserButton">
+                  Create User
+                </button>
+
+                <div id="createUserMessage"
+                  class="form-message" role="status"
+                  aria-live="polite"></div>
+              </form>
+            </div>
+
+            <button type="button" id="loadUsersButton"
+              class="refresh-users">
+              View Registered Users
+            </button>
+
+            <div id="usersMessage" class="message"></div>
+            <div id="usersTableContainer"></div>
+          </div>
+        `,
+
+        teacher: `
+          <div class="feature">
+            <strong>Teacher Dashboard</strong><br>
+            Prepare question banks and manage learning resources.
+          </div>
+          <div class="feature">
+            <strong>Assessment Management</strong><br>
+            Organise questions, marking schemes and practice tests.
+          </div>
+        `,
+
+        student: `
+          <div class="feature">
+            <strong>Student Dashboard</strong><br>
+            Explore subjects and access learning resources.
+          </div>
+          <div class="feature">
+            <strong>Practice and Performance</strong><br>
+            Practise questions and review your learning progress.
+          </div>
+        `
+      };
 
       features.innerHTML = roleContent[role];
 
-if (role === "admin") {
-  const loadUsersButton = document.getElementById("loadUsersButton");
+      if (role === "admin") {
 
-  loadUsersButton.addEventListener("click", async () => {
-    const usersMessage = document.getElementById("usersMessage");
-    const container = document.getElementById("usersTableContainer");
+        // Registered users listing
+        const loadUsersButton =
+          document.getElementById("loadUsersButton");
 
-    loadUsersButton.disabled = true;
-    loadUsersButton.textContent = "Loading users...";
-    usersMessage.textContent = "";
-    container.replaceChildren();
+        loadUsersButton.addEventListener("click", async () => {
+          const usersMessage =
+            document.getElementById("usersMessage");
 
-    try {
-      const { data: users, error } = await supabase
-        .from("profiles")
-        .select("full_name, role, class_level, section")
-        .order("full_name", { ascending: true });
+          const container =
+            document.getElementById("usersTableContainer");
 
-      if (error) throw error;
+          loadUsersButton.disabled = true;
+          loadUsersButton.textContent = "Loading users...";
+          usersMessage.textContent = "";
+          container.replaceChildren();
 
-      if (!users || users.length === 0) {
-        usersMessage.textContent = "No registered users found.";
-        return;
-      }
+          try {
+            const { data: users, error } = await supabase
+              .from("profiles")
+              .select("full_name, role, class_level, section")
+              .order("full_name", { ascending: true });
 
-      const table = document.createElement("table");
-      table.className = "user-table";
+            if (error) throw error;
 
-      const headings = ["Name", "Role", "Class", "Section"];
-      const thead = document.createElement("thead");
-      const headerRow = document.createElement("tr");
+            if (!users || users.length === 0) {
+              usersMessage.textContent = "No registered users found.";
+              return;
+            }
 
-      headings.forEach(heading => {
-        const th = document.createElement("th");
-        th.textContent = heading;
-        headerRow.appendChild(th);
-      });
+            const table = document.createElement("table");
+            table.className = "user-table";
 
-      thead.appendChild(headerRow);
-      table.appendChild(thead);
+            const headings = [
+              "Name", "Role", "Class", "Section"
+            ];
 
-      const tbody = document.createElement("tbody");
+            const thead = document.createElement("thead");
+            const headerRow = document.createElement("tr");
 
-      users.forEach(user => {
-        const row = document.createElement("tr");
+            headings.forEach(heading => {
+              const th = document.createElement("th");
+              th.textContent = heading;
+              headerRow.appendChild(th);
+            });
 
-        [
-          user.full_name || "Not provided",
-          user.role || "Not assigned",
-          user.class_level || "-",
-          user.section || "-"
-        ].forEach(value => {
-          const cell = document.createElement("td");
-          cell.textContent = value;
-          row.appendChild(cell);
+            thead.appendChild(headerRow);
+            table.appendChild(thead);
+
+            const tbody = document.createElement("tbody");
+
+            users.forEach(user => {
+              const row = document.createElement("tr");
+
+              [
+                user.full_name || "Not provided",
+                user.role || "Not assigned",
+                user.class_level || "-",
+                user.section || "-"
+              ].forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+              });
+
+              tbody.appendChild(row);
+            });
+
+            table.appendChild(tbody);
+            container.appendChild(table);
+
+            usersMessage.textContent =
+              "Successfully loaded " + users.length +
+              " registered users.";
+
+            usersMessage.className = "message success";
+
+          } catch (error) {
+            usersMessage.textContent = error.message;
+            usersMessage.className = "message error";
+
+          } finally {
+            loadUsersButton.disabled = false;
+            loadUsersButton.textContent = "View Registered Users";
+          }
         });
 
-        tbody.appendChild(row);
-      });
+        // Show or hide student class and section fields
+        const createUserForm =
+          document.getElementById("createUserForm");
 
-      table.appendChild(tbody);
-      container.appendChild(table);
+        const createUserButton =
+          document.getElementById("createUserButton");
 
-      usersMessage.textContent =
-        "Successfully loaded " + users.length + " registered users.";
-      usersMessage.className = "message success";
+        const createUserMessage =
+          document.getElementById("createUserMessage");
 
-    } catch (error) {
-      usersMessage.textContent = error.message;
-      usersMessage.className = "message error";
-    } finally {
-      loadUsersButton.disabled = false;
-      loadUsersButton.textContent = "View Registered Users";
-    }
-  });
-}
+        const newUserRole =
+          document.getElementById("newUserRole");
+
+        const studentFields =
+          document.getElementById("studentFields");
+
+        const newUserClass =
+          document.getElementById("newUserClass");
+
+        function toggleStudentFields() {
+          const isStudent = newUserRole.value === "student";
+
+          studentFields.hidden = !isStudent;
+          newUserClass.required = isStudent;
+        }
+
+        newUserRole.addEventListener(
+          "change", toggleStudentFields
+        );
+
+        toggleStudentFields();
+
+        // Create Teacher / Student account
+        createUserForm.addEventListener("submit", async (event) => {
+          event.preventDefault();
+
+          createUserButton.disabled = true;
+          createUserButton.textContent = "Creating account...";
+
+          createUserMessage.textContent = "Please wait...";
+          createUserMessage.className = "form-message";
+
+          try {
+            const userDetails = {
+              full_name: document.getElementById("newUserName")
+                .value.trim(),
+
+              email: document.getElementById("newUserEmail")
+                .value.trim(),
+
+              password: document.getElementById("newUserPassword")
+                .value,
+
+              role: newUserRole.value,
+
+              class_level: newUserRole.value === "student"
+                ? newUserClass.value
+                : null,
+
+              section: newUserRole.value === "student"
+                ? document.getElementById("newUserSection")
+                    .value.trim()
+                : null
+            };
+
+            const { data, error } =
+              await supabase.functions.invoke(
+                "create-user",
+                { body: userDetails }
+              );
+
+            if (error) {
+              let errorMessage = error.message;
+
+              if (error.context &&
+                  typeof error.context.json === "function") {
+                try {
+                  const responseBody = await error.context.json();
+
+                  if (responseBody.error) {
+                    errorMessage = responseBody.error;
+                  }
+                } catch {
+                  // Keep the original error message.
+                }
+              }
+
+              throw new Error(errorMessage);
+            }
+
+            if (data?.error) {
+              throw new Error(data.error);
+            }
+
+            createUserMessage.textContent =
+              "Account created successfully!";
+
+            createUserMessage.className =
+              "form-message success";
+
+            createUserForm.reset();
+            toggleStudentFields();
+
+            document.getElementById("loadUsersButton").click();
+
+          } catch (error) {
+            createUserMessage.textContent =
+              error.message || "Unable to create account.";
+
+            createUserMessage.className =
+              "form-message error";
+
+          } finally {
+            createUserButton.disabled = false;
+            createUserButton.textContent = "Create User";
+          }
+        });
+      }
 
       showDashboardMessage(
         "You are successfully logged in.",
@@ -501,8 +678,11 @@ if (role === "admin") {
       );
 
     } catch (error) {
-      document.getElementById("welcomeName").textContent = "Profile unavailable";
+      document.getElementById("welcomeName").textContent =
+        "Profile unavailable";
+
       document.getElementById("userRole").textContent = "Pending";
+
       document.getElementById("roleFeatures").innerHTML = "";
 
       showDashboardMessage(
@@ -512,21 +692,29 @@ if (role === "admin") {
     }
   }
 
+  // Login
   loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     loginButton.disabled = true;
     loginButton.textContent = "Signing in...";
-    showLoginMessage("Checking your login details...", "success");
 
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
+    showLoginMessage(
+      "Checking your login details...", "success"
+    );
+
+    const email =
+      document.getElementById("email").value.trim();
+
+    const password =
+      document.getElementById("password").value;
 
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password
-      });
+      const { data, error } =
+        await supabase.auth.signInWithPassword({
+          email,
+          password
+        });
 
       if (error) throw error;
 
@@ -534,39 +722,48 @@ if (role === "admin") {
 
     } catch (error) {
       showLogin();
+
       showLoginMessage(
         error.message || "Login failed. Please try again."
       );
+
     } finally {
       loginButton.disabled = false;
       loginButton.textContent = "Login";
     }
   });
 
-  document.getElementById("logoutButton").addEventListener("click", async () => {
-    const { error } = await supabase.auth.signOut();
+  // Logout
+  document.getElementById("logoutButton")
+    .addEventListener("click", async () => {
 
-    if (error) {
-      showDashboardMessage(error.message);
-      return;
-    }
+      const { error } = await supabase.auth.signOut();
 
-    loginForm.reset();
-    showLogin();
-    showLoginMessage("You have successfully logged out.", "success");
-  });
+      if (error) {
+        showDashboardMessage(error.message);
+        return;
+      }
 
-  // Restore an existing login session when the page is reopened.
+      loginForm.reset();
+      showLogin();
+
+      showLoginMessage(
+        "You have successfully logged out.", "success"
+      );
+    });
+
+  // Restore existing login session
   const { data: sessionData, error: sessionError } =
     await supabase.auth.getSession();
 
   if (sessionError) {
     showLoginMessage(sessionError.message);
+
   } else if (sessionData.session) {
     await showDashboard(sessionData.session.user);
   }
 
-  // Respond to login/logout events in other browser tabs.
+  // Respond to logout events in other browser tabs
   supabase.auth.onAuthStateChange((event, session) => {
     if (event === "SIGNED_OUT") {
       showLogin();
