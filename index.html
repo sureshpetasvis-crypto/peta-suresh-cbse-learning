@@ -31,9 +31,9 @@ button:disabled{opacity:.6;cursor:wait}
 .hint{color:#64748b;text-align:center;font-size:13px;line-height:1.6;margin-top:20px}
 .role{display:inline-block;background:#e7efff;color:#17458a;padding:7px 16px;border-radius:20px;font-weight:bold;text-transform:uppercase;font-size:12px}
 .dashboard-content{text-align:center;padding:15px 0}
-.feature,.admin-panel,.allocation-panel,.question-panel{background:#f8faff;padding:18px;border-radius:10px;margin-top:15px;border:1px solid #dbe4f0}
-.feature strong,.admin-panel h3,.allocation-panel h3,.question-panel h3{color:#17458a}
-.admin-panel h3,.allocation-panel h3,.question-panel h3{margin-top:0}
+.feature,.admin-panel,.allocation-panel,.question-panel,.approval-panel{background:#f8faff;padding:18px;border-radius:10px;margin-top:15px;border:1px solid #dbe4f0}
+.feature strong,.admin-panel h3,.allocation-panel h3,.question-panel h3,.approval-panel h3{color:#17458a}
+.admin-panel h3,.allocation-panel h3,.question-panel h3,.approval-panel h3{margin-top:0}
 .admin-form{margin-top:18px;padding:18px;background:#f3f6fc;border-radius:10px}
 .form-message{margin-top:12px;font-size:14px;line-height:1.5;text-align:center}
 .logout{background:#64748b;width:100%;margin-top:25px}
@@ -53,13 +53,23 @@ button:disabled{opacity:.6;cursor:wait}
 .question-actions button{margin-top:8px}
 .secondary{background:#64748b}
 .danger{background:#b42318}
+.approve{background:#16803c}
+.approval-stats{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+.stat{flex:1;min-width:110px;background:#e7efff;padding:14px;border-radius:9px;text-align:center}
+.stat strong{display:block;font-size:24px;color:#17458a}
+.stat span{font-size:12px;color:#475569}
+.approval-question{background:white;border:1px solid #dbe4f0;border-radius:9px;padding:16px;margin-top:14px}
+.approval-question h4{margin:0 0 10px;color:#17458a;line-height:1.5}
+.approval-question p{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.approval-question .question-meta{margin-bottom:10px}
+.approval-note{font-size:13px;color:#64748b;line-height:1.5}
 .allocation-note{color:#64748b;font-size:13px;line-height:1.5}
 footer{text-align:center;background:#102448;color:#dce8ff;padding:22px;font-size:13px;margin-top:50px}
 [hidden]{display:none!important}
 @media(max-width:600px){
 .hero h1{font-size:24px}
 .login-card,.dashboard{padding:20px}
-.admin-panel,.allocation-panel,.question-panel{overflow-x:auto}
+.admin-panel,.allocation-panel,.question-panel,.approval-panel{overflow-x:auto}
 .user-table{min-width:450px}
 }
 </style>
@@ -165,6 +175,31 @@ async function showDashboard(user){
       admin:`
         <div class="feature"><strong>Admin Dashboard</strong><br>Manage users, subjects, question banks and approvals.</div>
         <div class="feature"><strong>Academic Management</strong><br>Monitor teachers, learners and learning resources.</div>
+
+        <div class="approval-panel">
+          <h3>Question Approval Management</h3>
+          <p class="approval-note">Review questions submitted by teachers. Approve suitable questions for the central question bank or reject questions that need correction.</p>
+          <div class="approval-stats">
+            <div class="stat"><strong id="pendingCount">-</strong><span>Pending</span></div>
+            <div class="stat"><strong id="approvedCount">-</strong><span>Approved</span></div>
+            <div class="stat"><strong id="rejectedCount">-</strong><span>Rejected</span></div>
+          </div>
+          <label for="approvalStatusFilter">Filter Questions</label>
+          <select id="approvalStatusFilter">
+            <option value="pending">Pending Approval</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+            <option value="all">All Questions</option>
+          </select>
+          <label for="approvalSubjectFilter">Filter by Subject</label>
+          <select id="approvalSubjectFilter">
+            <option value="all">All Subjects</option>
+          </select>
+          <button type="button" id="refreshApprovalsButton">Refresh Questions</button>
+          <div id="approvalMessage" class="message" role="status">Loading questions...</div>
+          <div id="approvalQuestionList"></div>
+        </div>
+
         <div class="admin-panel">
           <h3>User Management</h3>
           <p>View registered users and create new accounts.</p>
@@ -189,6 +224,7 @@ async function showDashboard(user){
           <div id="usersMessage" class="message"></div>
           <div id="usersTableContainer"></div>
         </div>
+
         <div class="allocation-panel">
           <h3>Teacher – Subject Allocation</h3>
           <p class="allocation-note">Select a teacher and assign one or more CBSE subjects. Hold Ctrl (Windows) while clicking to select multiple subjects.</p>
@@ -492,10 +528,7 @@ async function buildQuestionBank(root,subject,user){
         correct_answer:panel.querySelector("#qAnswer").value.trim(),
         answer_explanation:panel.querySelector("#qExplanation").value.trim()||null,
         marks:Number(panel.querySelector("#qMarks").value),
-
-        /* Supabase requires lowercase difficulty values */
         difficulty:panel.querySelector("#qDifficulty").value.toLowerCase(),
-
         chapter:panel.querySelector("#qChapter").value.trim(),
         topic:panel.querySelector("#qTopic").value.trim()||null,
         source_year:yearValue?Number(yearValue):null,
@@ -754,6 +787,208 @@ async function setupAdmin(){
 
   $("loadAllocationsButton").addEventListener("click",loadAllocations);
   await loadOptions();
+
+  /* Start administrator question approval module */
+  await setupQuestionApprovals();
+}
+
+/* ADMIN QUESTION APPROVAL MODULE */
+async function setupQuestionApprovals(){
+  const list=$("approvalQuestionList");
+  const statusFilter=$("approvalStatusFilter");
+  const subjectFilter=$("approvalSubjectFilter");
+  const approvalMessage=$("approvalMessage");
+  const refreshButton=$("refreshApprovalsButton");
+
+  let allQuestions=[];
+  let allSubjects=[];
+
+  function showApprovalMessage(text,type="success"){
+    approvalMessage.textContent=text;
+    approvalMessage.className="message "+type;
+  }
+
+  function updateCounts(){
+    $("pendingCount").textContent=allQuestions.filter(q=>q.approval_status==="pending").length;
+    $("approvedCount").textContent=allQuestions.filter(q=>q.approval_status==="approved").length;
+    $("rejectedCount").textContent=allQuestions.filter(q=>q.approval_status==="rejected").length;
+  }
+
+  function populateSubjectFilter(){
+    subjectFilter.replaceChildren();
+    const allOption=document.createElement("option");
+    allOption.value="all";
+    allOption.textContent="All Subjects";
+    subjectFilter.appendChild(allOption);
+
+    allSubjects.forEach(subject=>{
+      const option=document.createElement("option");
+      option.value=String(subject.id);
+      option.textContent=subject.subject_code+" - "+subject.subject_name;
+      subjectFilter.appendChild(option);
+    });
+  }
+
+  function renderApprovals(){
+    list.replaceChildren();
+
+    const status=statusFilter.value;
+    const subjectId=subjectFilter.value;
+
+    const filtered=allQuestions.filter(q=>{
+      const statusMatch=status==="all"||q.approval_status===status;
+      const subjectMatch=subjectId==="all"||String(q.subject_id)===subjectId;
+      return statusMatch&&subjectMatch;
+    });
+
+    if(!filtered.length){
+      showApprovalMessage("No questions found for this filter.","success");
+      return;
+    }
+
+    filtered.forEach((q,index)=>{
+      const subject=allSubjects.find(s=>Number(s.id)===Number(q.subject_id));
+      const card=document.createElement("div");
+      card.className="approval-question";
+
+      const heading=document.createElement("h4");
+      heading.textContent=(index+1)+". "+q.question_text;
+      card.appendChild(heading);
+
+      const meta=document.createElement("div");
+      meta.className="question-meta";
+      meta.textContent=
+        "Subject: "+(subject?subject.subject_code+" - "+subject.subject_name:"Unknown Subject")+
+        " | Chapter: "+(q.chapter||"-")+
+        " | Topic: "+(q.topic||"-")+
+        " | Type: "+(q.question_type||"-")+
+        " | Marks: "+q.marks+
+        " | Difficulty: "+(q.difficulty||"-")+
+        " | Status: "+(q.approval_status||"pending");
+      card.appendChild(meta);
+
+      if(Array.isArray(q.options)&&q.options.length){
+        const options=document.createElement("p");
+        options.textContent="Options: "+q.options.map((v,i)=>String.fromCharCode(65+i)+". "+v).join(" | ");
+        card.appendChild(options);
+      }
+
+      const answer=document.createElement("p");
+      answer.textContent="Correct Answer: "+(q.correct_answer||"-");
+      card.appendChild(answer);
+
+      if(q.answer_explanation){
+        const explanation=document.createElement("p");
+        explanation.textContent="Explanation: "+q.answer_explanation;
+        card.appendChild(explanation);
+      }
+
+      if(q.source_year||q.exam_session){
+        const source=document.createElement("p");
+        source.className="approval-note";
+        source.textContent="Source: "+(q.source_year||"")+" "+(q.exam_session||"");
+        card.appendChild(source);
+      }
+
+      const actions=document.createElement("div");
+      actions.className="question-actions";
+
+      if(q.approval_status!=="approved"){
+        const approve=document.createElement("button");
+        approve.className="approve";
+        approve.textContent="Approve";
+        approve.addEventListener("click",()=>changeApproval(q.id,"approved",approve));
+        actions.appendChild(approve);
+      }
+
+      if(q.approval_status!=="rejected"){
+        const reject=document.createElement("button");
+        reject.className="danger";
+        reject.textContent="Reject";
+        reject.addEventListener("click",()=>changeApproval(q.id,"rejected",reject));
+        actions.appendChild(reject);
+      }
+
+      if(q.approval_status==="approved"||q.approval_status==="rejected"){
+        const current=document.createElement("span");
+        current.className="approval-note";
+        current.textContent="This question has already been "+q.approval_status+".";
+        actions.appendChild(current);
+      }
+
+      card.appendChild(actions);
+      list.appendChild(card);
+    });
+
+    showApprovalMessage("Showing "+filtered.length+" question(s).","success");
+  }
+
+  async function changeApproval(questionId,newStatus,button){
+    const actionText=newStatus==="approved"?"approve":"reject";
+
+    if(!confirm("Are you sure you want to "+actionText+" this question?"))return;
+
+    button.disabled=true;
+    button.textContent="Updating...";
+
+    try{
+      const {data,error}=await supabase
+        .from("questions")
+        .update({approval_status:newStatus})
+        .eq("id",questionId)
+        .select("id,approval_status")
+        .single();
+
+      if(error)throw error;
+      if(!data)throw new Error("The question status was not updated.");
+
+      showApprovalMessage("Question "+newStatus+" successfully.","success");
+      await loadApprovalQuestions();
+    }catch(error){
+      showApprovalMessage("Unable to update question: "+error.message,"error");
+      button.disabled=false;
+      button.textContent=newStatus==="approved"?"Approve":"Reject";
+    }
+  }
+
+  async function loadApprovalQuestions(){
+    refreshButton.disabled=true;
+    refreshButton.textContent="Refreshing...";
+    list.replaceChildren();
+    showApprovalMessage("Loading questions...","success");
+
+    try{
+      const [questionResult,subjectResult]=await Promise.all([
+        supabase.from("questions")
+          .select("id,subject_id,question_text,question_type,options,correct_answer,answer_explanation,marks,difficulty,chapter,topic,source_year,exam_session,approval_status,created_at")
+          .order("created_at",{ascending:false}),
+        supabase.from("subjects")
+          .select("id,subject_code,subject_name")
+          .order("subject_code")
+      ]);
+
+      if(questionResult.error)throw questionResult.error;
+      if(subjectResult.error)throw subjectResult.error;
+
+      allQuestions=questionResult.data||[];
+      allSubjects=subjectResult.data||[];
+
+      populateSubjectFilter();
+      updateCounts();
+      renderApprovals();
+    }catch(error){
+      showApprovalMessage("Unable to load approval questions: "+error.message,"error");
+    }finally{
+      refreshButton.disabled=false;
+      refreshButton.textContent="Refresh Questions";
+    }
+  }
+
+  statusFilter.addEventListener("change",renderApprovals);
+  subjectFilter.addEventListener("change",renderApprovals);
+  refreshButton.addEventListener("click",loadApprovalQuestions);
+
+  await loadApprovalQuestions();
 }
 
 /* LOGIN */
