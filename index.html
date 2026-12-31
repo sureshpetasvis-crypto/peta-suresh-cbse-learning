@@ -5,165 +5,423 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#102448">
-  <meta name="description" content="CBSE Computer Education Learning Companion for Classes IX to XII">
-  <title>Peta Suresh | CBSE Computer Education</title>
+  <title>Login | Peta Suresh - CBSE Computer Education</title>
+
   <style>
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       font-family: Arial, sans-serif;
-      background: #f3f6fc;
+      background: #f1f5fb;
       color: #17233b;
     }
+
     header {
       background: #102448;
       color: white;
-      padding: 22px 6%;
+      padding: 20px 6%;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
     }
-    .brand { font-size: 22px; font-weight: bold; }
-    .brand small {
-      display: block;
-      font-size: 12px;
-      color: #b9d4ff;
-      margin-top: 5px;
+
+    .brand {
+      font-size: 22px;
+      font-weight: bold;
       letter-spacing: 1px;
     }
+
+    .brand small {
+      display: block;
+      font-size: 11px;
+      color: #b9d4ff;
+      margin-top: 5px;
+    }
+
     .hero {
-      text-align: center;
-      padding: 65px 20px 45px;
       background: linear-gradient(135deg, #102448, #2457a6);
       color: white;
-    }
-    .hero h1 { font-size: clamp(28px, 5vw, 44px); margin: 0 0 14px; }
-    .hero p { font-size: 17px; line-height: 1.6; color: #dce8ff; }
-    .tagline { font-weight: bold; color: #ffd875; }
-    main { max-width: 1100px; margin: auto; padding: 35px 20px; }
-    h2 { text-align: center; margin-bottom: 25px; }
-    .classes {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 15px;
-      margin-bottom: 40px;
-    }
-    .class-card {
-      background: white;
-      border: 1px solid #dce4f1;
-      border-radius: 14px;
-      padding: 22px 12px;
       text-align: center;
-      font-size: 19px;
-      font-weight: bold;
+      padding: 40px 20px;
+    }
+
+    .hero h1 { margin: 0 0 12px; font-size: 30px; }
+    .hero p { color: #dce8ff; line-height: 1.6; }
+
+    main {
+      max-width: 1000px;
+      margin: 35px auto;
+      padding: 0 18px;
+    }
+
+    .login-card, .dashboard {
+      max-width: 470px;
+      margin: auto;
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 5px 25px #10244812;
+    }
+
+    .login-card h2, .dashboard h2 {
+      text-align: center;
       color: #17458a;
-      box-shadow: 0 4px 12px #17233b0d;
+      margin-top: 0;
     }
-    .class-card span {
+
+    label {
       display: block;
-      font-size: 12px;
-      color: #65738a;
-      margin-top: 7px;
-      font-weight: normal;
+      margin: 17px 0 7px;
+      font-weight: bold;
+      font-size: 14px;
     }
-    .subjects {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
     }
-    .subject {
-      background: white;
-      border-radius: 12px;
-      padding: 20px;
-      border-left: 5px solid #3478d4;
-      box-shadow: 0 4px 12px #17233b0d;
+
+    input:focus {
+      outline: 2px solid #3478d4;
+      border-color: #3478d4;
     }
-    .subject h3 { margin: 0 0 8px; color: #17458a; }
-    .subject p { margin: 0; color: #65738a; font-size: 14px; }
-    .notice {
-      margin-top: 30px;
-      background: #e7efff;
-      padding: 18px;
-      border-radius: 12px;
+
+    button {
+      width: 100%;
+      padding: 13px;
+      margin-top: 22px;
+      background: #17458a;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover { background: #102448; }
+    button:disabled { opacity: 0.6; cursor: wait; }
+
+    .message {
+      margin-top: 15px;
+      font-size: 14px;
+      line-height: 1.5;
       text-align: center;
-      line-height: 1.6;
     }
+
+    .error { color: #c62828; }
+    .success { color: #16803c; }
+
+    .hint {
+      color: #64748b;
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-top: 20px;
+    }
+
+    .role {
+      display: inline-block;
+      background: #e7efff;
+      color: #17458a;
+      padding: 7px 16px;
+      border-radius: 20px;
+      font-weight: bold;
+      text-transform: uppercase;
+      font-size: 12px;
+    }
+
+    .dashboard-content {
+      text-align: center;
+      padding: 15px 0;
+    }
+
+    .feature {
+      background: #f3f6fc;
+      padding: 16px;
+      border-radius: 10px;
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+
+    .feature strong { color: #17458a; }
+
+    .logout {
+      background: #64748b;
+    }
+
+    .logout:hover { background: #475569; }
+
     footer {
+      text-align: center;
       background: #102448;
       color: #dce8ff;
-      text-align: center;
       padding: 22px;
       font-size: 13px;
+      margin-top: 50px;
+    }
+
+    [hidden] { display: none !important; }
+
+    @media(max-width: 600px) {
+      .hero h1 { font-size: 24px; }
+      .login-card, .dashboard { padding: 23px; }
     }
   </style>
 </head>
-<body>
-  <header>
-    <div class="brand">
-      PETA SURESH
-      <small>CBSE COMPUTER EDUCATION</small>
-    </div>
-    <div>Learning Companion | Classes IX–XII</div>
-  </header>
 
-  <section class="hero">
-    <h1>Welcome to Your Learning Companion</h1>
-    <p>Learn computer science, artificial intelligence and digital skills.</p>
-    <p class="tagline">Learn • Practise • Evaluate • Excel</p>
+<body>
+
+<header>
+  <div class="brand">
+    PETA SURESH
+    <small>CBSE COMPUTER EDUCATION</small>
+  </div>
+  <div>Learning Companion | Classes IX–XII</div>
+</header>
+
+<section class="hero">
+  <h1>Welcome to Your Learning Companion</h1>
+  <p>Learn Computer Science, Artificial Intelligence and Digital Skills.</p>
+  <strong>Learn • Practise • Evaluate • Excel</strong>
+</section>
+
+<main>
+
+  <section class="login-card" id="loginSection">
+    <h2>Secure Login</h2>
+    <p style="text-align:center;color:#64748b">
+      Sign in using your registered account.
+    </p>
+
+    <form id="loginForm">
+      <label for="email">Email Address</label>
+      <input
+        type="email"
+        id="email"
+        placeholder="Enter your registered email"
+        autocomplete="username"
+        required
+      >
+
+      <label for="password">Password</label>
+      <input
+        type="password"
+        id="password"
+        placeholder="Enter your password"
+        autocomplete="current-password"
+        required
+      >
+
+      <button type="submit" id="loginButton">Login</button>
+    </form>
+
+    <div id="loginMessage" class="message" role="status"
+         aria-live="polite"></div>
+
+    <p class="hint">
+      Login access is provided by the school administrator.
+      Contact your administrator if you need an account.
+    </p>
   </section>
 
-  <main>
-    <h2>Explore Classes</h2>
-    <div class="classes">
-      <div class="class-card">Class IX<span>CBSE Learning Resources</span></div>
-      <div class="class-card">Class X<span>CBSE Learning Resources</span></div>
-      <div class="class-card">Class XI<span>CBSE Learning Resources</span></div>
-      <div class="class-card">Class XII<span>CBSE Learning Resources</span></div>
+  <section class="dashboard" id="dashboardSection" hidden>
+    <h2>Welcome!</h2>
+
+    <div class="dashboard-content">
+      <h3 id="welcomeName">User</h3>
+      <span class="role" id="userRole">User</span>
+      <p id="userDetails" style="color:#64748b"></p>
     </div>
 
-    <h2>CBSE Subjects</h2>
-    <div class="subjects">
-      <div class="subject">
-        <h3>Artificial Intelligence (417)</h3>
-        <p>Classes IX and X</p>
-      </div>
-      <div class="subject">
-        <h3>Information Technology (402)</h3>
-        <p>Classes IX and X</p>
-      </div>
-      <div class="subject">
-        <h3>Computer Applications (165)</h3>
-        <p>Class X</p>
-      </div>
-      <div class="subject">
-        <h3>Computer Science (083)</h3>
-        <p>Classes XI and XII</p>
-      </div>
-      <div class="subject">
-        <h3>Informatics Practices (065)</h3>
-        <p>Classes XI and XII</p>
-      </div>
-      <div class="subject">
-        <h3>Artificial Intelligence (843)</h3>
-        <p>Classes XI and XII</p>
-      </div>
-      <div class="subject">
-        <h3>Web Applications (803)</h3>
-        <p>Classes XI and XII</p>
-      </div>
-    </div>
+    <div id="roleFeatures"></div>
 
-    <div class="notice">
-      <strong>Our Learning Mission</strong><br>
-      Building knowledge through concept learning, question banks,
-      practical exercises, projects and examination practice.
-    </div>
-  </main>
+    <div id="dashboardMessage" class="message"
+         role="status" aria-live="polite"></div>
 
-  <footer>
-    © 2026 Peta Suresh | CBSE Computer Education Learning Companion
-  </footer>
+    <button type="button" class="logout" id="logoutButton">
+      Logout
+    </button>
+  </section>
+
+</main>
+
+<footer>
+  © 2026 Peta Suresh | CBSE Computer Education Learning Companion
+</footer>
+
+<script type="module">
+  import { supabase } from "./supabase-config.js";
+
+  const loginSection = document.getElementById("loginSection");
+  const dashboardSection = document.getElementById("dashboardSection");
+  const loginForm = document.getElementById("loginForm");
+  const loginButton = document.getElementById("loginButton");
+  const loginMessage = document.getElementById("loginMessage");
+  const dashboardMessage = document.getElementById("dashboardMessage");
+
+  function showLoginMessage(message, type = "error") {
+    loginMessage.textContent = message;
+    loginMessage.className = "message " + type;
+  }
+
+  function showDashboardMessage(message, type = "error") {
+    dashboardMessage.textContent = message;
+    dashboardMessage.className = "message " + type;
+  }
+
+  function showLogin() {
+    loginSection.hidden = false;
+    dashboardSection.hidden = true;
+  }
+
+  async function showDashboard(user) {
+    loginSection.hidden = true;
+    dashboardSection.hidden = false;
+    showDashboardMessage("Loading your profile...", "success");
+
+    try {
+      const { data: profile, error } = await supabase
+        .from("profiles")
+        .select("full_name, role, class_level, section")
+        .eq("id", user.id)
+        .single();
+
+      if (error) throw error;
+
+      const role = profile.role;
+
+      if (!["admin", "teacher", "student"].includes(role)) {
+        throw new Error("Your account has an invalid role. Contact the administrator.");
+      }
+
+      document.getElementById("welcomeName").textContent =
+        profile.full_name || user.email;
+
+      document.getElementById("userRole").textContent = role;
+
+      const details = [];
+
+      if (profile.class_level) {
+        details.push("Class " + profile.class_level);
+      }
+
+      if (profile.section) {
+        details.push("Section " + profile.section);
+      }
+
+      document.getElementById("userDetails").textContent =
+        details.join(" | ");
+
+      const features = document.getElementById("roleFeatures");
+
+      const roleContent = {
+        admin: `
+          <div class="feature"><strong>Admin Dashboard</strong><br>
+          Manage users, subjects, question banks and approvals.</div>
+          <div class="feature"><strong>Academic Management</strong><br>
+          Monitor teachers, learners and learning resources.</div>
+        `,
+        teacher: `
+          <div class="feature"><strong>Teacher Dashboard</strong><br>
+          Prepare question banks and manage learning resources.</div>
+          <div class="feature"><strong>Assessment Management</strong><br>
+          Organise questions, marking schemes and practice tests.</div>
+        `,
+        student: `
+          <div class="feature"><strong>Student Dashboard</strong><br>
+          Explore subjects and access learning resources.</div>
+          <div class="feature"><strong>Practice and Performance</strong><br>
+          Practise questions and review your learning progress.</div>
+        `
+      };
+
+      features.innerHTML = roleContent[role];
+
+      showDashboardMessage(
+        "You are successfully logged in.",
+        "success"
+      );
+
+    } catch (error) {
+      document.getElementById("welcomeName").textContent = "Profile unavailable";
+      document.getElementById("userRole").textContent = "Pending";
+      document.getElementById("roleFeatures").innerHTML = "";
+
+      showDashboardMessage(
+        error.message + " Please contact the administrator.",
+        "error"
+      );
+    }
+  }
+
+  loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    loginButton.disabled = true;
+    loginButton.textContent = "Signing in...";
+    showLoginMessage("Checking your login details...", "success");
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) throw error;
+
+      await showDashboard(data.user);
+
+    } catch (error) {
+      showLogin();
+      showLoginMessage(
+        error.message || "Login failed. Please try again."
+      );
+    } finally {
+      loginButton.disabled = false;
+      loginButton.textContent = "Login";
+    }
+  });
+
+  document.getElementById("logoutButton").addEventListener("click", async () => {
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      showDashboardMessage(error.message);
+      return;
+    }
+
+    loginForm.reset();
+    showLogin();
+    showLoginMessage("You have successfully logged out.", "success");
+  });
+
+  // Restore an existing login session when the page is reopened.
+  const { data: sessionData, error: sessionError } =
+    await supabase.auth.getSession();
+
+  if (sessionError) {
+    showLoginMessage(sessionError.message);
+  } else if (sessionData.session) {
+    await showDashboard(sessionData.session.user);
+  }
+
+  // Respond to login/logout events in other browser tabs.
+  supabase.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT") {
+      showLogin();
+    }
+  });
+</script>
+
 </body>
 </html>
