@@ -166,6 +166,51 @@
       font-size: 13px;
       margin-top: 50px;
     }
+    .admin-panel {
+  margin-top: 20px;
+  padding: 20px;
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #dbe4f0;
+}
+
+.admin-panel h3 {
+  color: #17458a;
+  margin-top: 0;
+}
+
+.user-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+  font-size: 14px;
+}
+
+.user-table th,
+.user-table td {
+  padding: 11px;
+  border: 1px solid #dbe4f0;
+  text-align: left;
+}
+
+.user-table th {
+  background: #e7efff;
+  color: #17458a;
+}
+
+.refresh-users {
+  margin-top: 12px;
+}
+
+@media(max-width: 600px) {
+  .admin-panel {
+    overflow-x: auto;
+  }
+
+  .user-table {
+    min-width: 450px;
+  }
+}
 
     [hidden] { display: none !important; }
 
@@ -324,6 +369,31 @@
       const roleContent = {
         admin: `
           <div class="feature"><strong>Admin Dashboard</strong><br>
+          admin: `
+  <div class="feature">
+    <strong>Admin Dashboard</strong><br>
+    Manage users, subjects, question banks and approvals.
+  </div>
+
+  <div class="feature">
+    <strong>Academic Management</strong><br>
+    Monitor teachers, learners and learning resources.
+  </div>
+
+  <div class="admin-panel">
+    <h3>User Management</h3>
+    <p>View registered teachers and students.</p>
+
+    <button type="button" id="loadUsersButton"
+      class="refresh-users">
+      View Registered Users
+    </button>
+
+    <div id="usersMessage" class="message"></div>
+
+    <div id="usersTableContainer"></div>
+  </div>
+`,
           Manage users, subjects, question banks and approvals.</div>
           <div class="feature"><strong>Academic Management</strong><br>
           Monitor teachers, learners and learning resources.</div>
@@ -343,6 +413,83 @@
       };
 
       features.innerHTML = roleContent[role];
+
+if (role === "admin") {
+  const loadUsersButton = document.getElementById("loadUsersButton");
+
+  loadUsersButton.addEventListener("click", async () => {
+    const usersMessage = document.getElementById("usersMessage");
+    const container = document.getElementById("usersTableContainer");
+
+    loadUsersButton.disabled = true;
+    loadUsersButton.textContent = "Loading users...";
+    usersMessage.textContent = "";
+    container.replaceChildren();
+
+    try {
+      const { data: users, error } = await supabase
+        .from("profiles")
+        .select("full_name, role, class_level, section")
+        .order("full_name", { ascending: true });
+
+      if (error) throw error;
+
+      if (!users || users.length === 0) {
+        usersMessage.textContent = "No registered users found.";
+        return;
+      }
+
+      const table = document.createElement("table");
+      table.className = "user-table";
+
+      const headings = ["Name", "Role", "Class", "Section"];
+      const thead = document.createElement("thead");
+      const headerRow = document.createElement("tr");
+
+      headings.forEach(heading => {
+        const th = document.createElement("th");
+        th.textContent = heading;
+        headerRow.appendChild(th);
+      });
+
+      thead.appendChild(headerRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+
+      users.forEach(user => {
+        const row = document.createElement("tr");
+
+        [
+          user.full_name || "Not provided",
+          user.role || "Not assigned",
+          user.class_level || "-",
+          user.section || "-"
+        ].forEach(value => {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.appendChild(cell);
+        });
+
+        tbody.appendChild(row);
+      });
+
+      table.appendChild(tbody);
+      container.appendChild(table);
+
+      usersMessage.textContent =
+        "Successfully loaded " + users.length + " registered users.";
+      usersMessage.className = "message success";
+
+    } catch (error) {
+      usersMessage.textContent = error.message;
+      usersMessage.className = "message error";
+    } finally {
+      loadUsersButton.disabled = false;
+      loadUsersButton.textContent = "View Registered Users";
+    }
+  });
+}
 
       showDashboardMessage(
         "You are successfully logged in.",
