@@ -117,16 +117,20 @@ const loginForm = $("loginForm");
 
 function message(id,text,type="error"){
   const el=$(id);
+  if(!el)return;
   el.textContent=text;
   el.className=(id==="dashboardMessage"||id==="loginMessage"?"message":"form-message")+" "+type;
 }
+
 function showLogin(){
   loginSection.hidden=false;
   dashboardSection.hidden=true;
 }
+
 function showDashboardMessage(text,type="success"){
   message("dashboardMessage",text,type);
 }
+
 function safeText(value){
   return value===null||value===undefined?"":String(value);
 }
@@ -321,7 +325,11 @@ async function buildQuestionBank(root,subject,user){
       <label>Answer Explanation</label><textarea id="qExplanation" placeholder="Explain the answer (optional)"></textarea>
       <label>Marks</label><input type="number" id="qMarks" min="0.5" step="0.5" value="1" required>
       <label>Difficulty</label>
-      <select id="qDifficulty"><option>Easy</option><option selected>Medium</option><option>Hard</option></select>
+      <select id="qDifficulty">
+        <option value="easy">Easy</option>
+        <option value="medium" selected>Medium</option>
+        <option value="hard">Hard</option>
+      </select>
       <label>Source Year (optional)</label><input type="number" id="qYear" min="2000" max="2100" placeholder="e.g. 2026">
       <label>Exam Session (optional)</label><input id="qSession" placeholder="e.g. Board Exam / Sample Paper">
       <button type="submit" id="saveQuestionButton">Save Question</button>
@@ -346,6 +354,12 @@ async function buildQuestionBank(root,subject,user){
   const form=panel.querySelector("#questionForm");
   const type=panel.querySelector("#qType");
   const mcqFields=panel.querySelector("#mcqFields");
+  const formMessage=panel.querySelector("#questionFormMessage");
+
+  function setFormMessage(text,type="error"){
+    formMessage.textContent=text;
+    formMessage.className="form-message "+type;
+  }
 
   type.addEventListener("change",()=>{
     mcqFields.hidden=type.value!=="MCQ";
@@ -354,11 +368,12 @@ async function buildQuestionBank(root,subject,user){
   panel.querySelector("#showAddQuestion").addEventListener("click",()=>{
     form.hidden=!form.hidden;
   });
+
   panel.querySelector("#cancelQuestionButton").addEventListener("click",()=>{
     form.reset();
     form.hidden=true;
     mcqFields.hidden=false;
-    panel.querySelector("#questionFormMessage").textContent="";
+    setFormMessage("");
   });
 
   const list=panel.querySelector("#questionList");
@@ -451,7 +466,7 @@ async function buildQuestionBank(root,subject,user){
     const save=panel.querySelector("#saveQuestionButton");
     save.disabled=true;
     save.textContent="Saving question...";
-    message("questionFormMessage","Saving question...","success");
+    setFormMessage("Saving question...","success");
 
     try{
       const questionType=type.value;
@@ -477,7 +492,10 @@ async function buildQuestionBank(root,subject,user){
         correct_answer:panel.querySelector("#qAnswer").value.trim(),
         answer_explanation:panel.querySelector("#qExplanation").value.trim()||null,
         marks:Number(panel.querySelector("#qMarks").value),
-        difficulty:panel.querySelector("#qDifficulty").value,
+
+        /* Supabase requires lowercase difficulty values */
+        difficulty:panel.querySelector("#qDifficulty").value.toLowerCase(),
+
         chapter:panel.querySelector("#qChapter").value.trim(),
         topic:panel.querySelector("#qTopic").value.trim()||null,
         source_year:yearValue?Number(yearValue):null,
@@ -489,13 +507,13 @@ async function buildQuestionBank(root,subject,user){
       const {error}=await supabase.from("questions").insert(record);
       if(error) throw error;
 
-      message("questionFormMessage","Question saved successfully and submitted as Pending approval.","success");
+      setFormMessage("Question saved successfully and submitted as Pending approval.","success");
       form.reset();
       form.hidden=true;
       mcqFields.hidden=false;
       await loadQuestions();
     }catch(error){
-      message("questionFormMessage",error.message||"Unable to save question.","error");
+      setFormMessage(error.message||"Unable to save question.","error");
     }finally{
       save.disabled=false;
       save.textContent="Save Question";
@@ -579,9 +597,6 @@ async function setupAdmin(){
 
   const teacherSelect=$("allocationTeacher");
   const subjectSelect=$("allocationSubjects");
-  const allocationMessage=$("allocationMessage");
-  const allocationsMessage=$("allocationsMessage");
-  const allocationsContainer=$("allocationsTableContainer");
   let teachers=[],subjects=[];
 
   async function loadOptions(){
@@ -590,85 +605,151 @@ async function setupAdmin(){
         supabase.from("profiles").select("id,full_name").eq("role","teacher").order("full_name"),
         supabase.from("subjects").select("id,subject_code,subject_name,classes").order("subject_code")
       ]);
-      if(t.error)throw t.error;if(s.error)throw s.error;
-      teachers=t.data||[];subjects=s.data||[];
+      if(t.error)throw t.error;
+      if(s.error)throw s.error;
+      teachers=t.data||[];
+      subjects=s.data||[];
+
       teacherSelect.replaceChildren();
       const placeholder=document.createElement("option");
-      placeholder.value="";placeholder.textContent="Select a teacher";teacherSelect.appendChild(placeholder);
+      placeholder.value="";
+      placeholder.textContent="Select a teacher";
+      teacherSelect.appendChild(placeholder);
+
       teachers.forEach(t=>{
-        const o=document.createElement("option");o.value=t.id;o.textContent=t.full_name;teacherSelect.appendChild(o);
+        const o=document.createElement("option");
+        o.value=t.id;
+        o.textContent=t.full_name;
+        teacherSelect.appendChild(o);
       });
+
       subjectSelect.replaceChildren();
       subjects.forEach(s=>{
-        const o=document.createElement("option");o.value=s.id;
+        const o=document.createElement("option");
+        o.value=s.id;
         o.textContent=s.subject_code+" - "+s.subject_name+" ("+(s.classes||[]).join(", ")+")";
         subjectSelect.appendChild(o);
       });
-    }catch(error){message("allocationMessage","Unable to load options: "+error.message,"error");}
+    }catch(error){
+      message("allocationMessage","Unable to load options: "+error.message,"error");
+    }
   }
 
   async function loadAllocations(){
     const btn=$("loadAllocationsButton");
-    btn.disabled=true;allocationsContainer.replaceChildren();
+    const allocationsMessage=$("allocationsMessage");
+    const allocationsContainer=$("allocationsTableContainer");
+
+    btn.disabled=true;
+    allocationsContainer.replaceChildren();
     allocationsMessage.textContent="Loading allocations...";
+
     try{
       const {data,error}=await supabase.from("teacher_subjects")
         .select("id,teacher_id,subject_id").order("id");
       if(error)throw error;
-      if(!data?.length){allocationsMessage.textContent="No subject allocations found.";return;}
+      if(!data?.length){
+        allocationsMessage.textContent="No subject allocations found.";
+        return;
+      }
 
-      const table=document.createElement("table");table.className="user-table";
+      const table=document.createElement("table");
+      table.className="user-table";
       const headers=["Teacher","Subject Code","Subject","Classes","Action"];
       const trh=document.createElement("tr");
-      headers.forEach(h=>{const th=document.createElement("th");th.textContent=h;trh.appendChild(th);});
-      const thead=document.createElement("thead");thead.appendChild(trh);table.appendChild(thead);
+
+      headers.forEach(h=>{
+        const th=document.createElement("th");
+        th.textContent=h;
+        trh.appendChild(th);
+      });
+
+      const thead=document.createElement("thead");
+      thead.appendChild(trh);
+      table.appendChild(thead);
       const tbody=document.createElement("tbody");
 
       data.forEach(a=>{
         const teacher=teachers.find(t=>t.id===a.teacher_id);
         const subject=subjects.find(s=>Number(s.id)===Number(a.subject_id));
         const tr=document.createElement("tr");
+
         [teacher?.full_name||"Unknown",subject?.subject_code||"-",subject?.subject_name||"-",(subject?.classes||[]).join(", ")].forEach(v=>{
-          const td=document.createElement("td");td.textContent=v;tr.appendChild(td);
+          const td=document.createElement("td");
+          td.textContent=v;
+          tr.appendChild(td);
         });
+
         const action=document.createElement("td");
-        const remove=document.createElement("button");remove.className="danger";remove.textContent="Remove";
+        const remove=document.createElement("button");
+        remove.className="danger";
+        remove.textContent="Remove";
+
         remove.addEventListener("click",async()=>{
           if(!confirm("Remove this subject assignment?"))return;
           remove.disabled=true;
           const {error}=await supabase.from("teacher_subjects").delete().eq("id",a.id);
-          if(error){message("allocationsMessage",error.message,"error");remove.disabled=false;}
-          else await loadAllocations();
+          if(error){
+            message("allocationsMessage",error.message,"error");
+            remove.disabled=false;
+          }else{
+            await loadAllocations();
+          }
         });
-        action.appendChild(remove);tr.appendChild(action);tbody.appendChild(tr);
+
+        action.appendChild(remove);
+        tr.appendChild(action);
+        tbody.appendChild(tr);
       });
-      table.appendChild(tbody);allocationsContainer.appendChild(table);
+
+      table.appendChild(tbody);
+      allocationsContainer.appendChild(table);
       allocationsMessage.textContent="Successfully loaded "+data.length+" subject assignment(s).";
       allocationsMessage.className="message success";
-    }catch(error){message("allocationsMessage",error.message,"error");}
-    finally{btn.disabled=false;}
+    }catch(error){
+      message("allocationsMessage",error.message,"error");
+    }finally{
+      btn.disabled=false;
+    }
   }
 
   $("allocationForm").addEventListener("submit",async event=>{
     event.preventDefault();
     const teacherId=teacherSelect.value;
     const selected=[...subjectSelect.selectedOptions].map(o=>Number(o.value)).filter(Boolean);
-    if(!teacherId||!selected.length){message("allocationMessage","Select a teacher and at least one subject.","error");return;}
-    const btn=$("assignSubjectsButton");btn.disabled=true;
+
+    if(!teacherId||!selected.length){
+      message("allocationMessage","Select a teacher and at least one subject.","error");
+      return;
+    }
+
+    const btn=$("assignSubjectsButton");
+    btn.disabled=true;
+
     try{
       const {data:existing,error}=await supabase.from("teacher_subjects")
         .select("subject_id").eq("teacher_id",teacherId);
       if(error)throw error;
+
       const existingIds=new Set((existing||[]).map(x=>Number(x.subject_id)));
       const rows=selected.filter(id=>!existingIds.has(id)).map(id=>({teacher_id:teacherId,subject_id:id}));
-      if(!rows.length){message("allocationMessage","All selected subjects are already assigned.","error");return;}
+
+      if(!rows.length){
+        message("allocationMessage","All selected subjects are already assigned.","error");
+        return;
+      }
+
       const {error:insertError}=await supabase.from("teacher_subjects").insert(rows);
       if(insertError)throw insertError;
+
       message("allocationMessage",rows.length+" subject(s) assigned successfully!","success");
       subjectSelect.selectedIndex=-1;
       await loadAllocations();
-    }catch(error){message("allocationMessage",error.message,"error");}
-    finally{btn.disabled=false;}
+    }catch(error){
+      message("allocationMessage",error.message,"error");
+    }finally{
+      btn.disabled=false;
+    }
   });
 
   $("loadAllocationsButton").addEventListener("click",loadAllocations);
@@ -678,31 +759,47 @@ async function setupAdmin(){
 /* LOGIN */
 loginForm.addEventListener("submit",async event=>{
   event.preventDefault();
-  const btn=$("loginButton");btn.disabled=true;btn.textContent="Signing in...";
+  const btn=$("loginButton");
+  btn.disabled=true;
+  btn.textContent="Signing in...";
   message("loginMessage","Checking your login details...","success");
+
   try{
     const {data,error}=await supabase.auth.signInWithPassword({
-      email:$("email").value.trim(),password:$("password").value
+      email:$("email").value.trim(),
+      password:$("password").value
     });
     if(error)throw error;
     await showDashboard(data.user);
   }catch(error){
-    showLogin();message("loginMessage",error.message,"error");
-  }finally{btn.disabled=false;btn.textContent="Login";}
+    showLogin();
+    message("loginMessage",error.message,"error");
+  }finally{
+    btn.disabled=false;
+    btn.textContent="Login";
+  }
 });
 
 /* LOGOUT */
 $("logoutButton").addEventListener("click",async()=>{
   const {error}=await supabase.auth.signOut();
-  if(error){showDashboardMessage(error.message,"error");return;}
-  loginForm.reset();showLogin();
+  if(error){
+    showDashboardMessage(error.message,"error");
+    return;
+  }
+  loginForm.reset();
+  showLogin();
   message("loginMessage","You have successfully logged out.","success");
 });
 
 /* RESTORE SESSION */
 const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
-if(sessionError)message("loginMessage",sessionError.message,"error");
-else if(sessionData.session)await showDashboard(sessionData.session.user);
+
+if(sessionError){
+  message("loginMessage",sessionError.message,"error");
+}else if(sessionData.session){
+  await showDashboard(sessionData.session.user);
+}
 
 supabase.auth.onAuthStateChange(event=>{
   if(event==="SIGNED_OUT")showLogin();
