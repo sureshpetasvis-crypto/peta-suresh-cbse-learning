@@ -367,50 +367,54 @@
       const features = document.getElementById("roleFeatures");
 
       const roleContent = {
-        admin: `
-          <div class="feature"><strong>Admin Dashboard</strong><br>
-          admin: `
-  <div class="feature">
-    <strong>Admin Dashboard</strong><br>
-    Manage users, subjects, question banks and approvals.
-  </div>
+  admin: `
+    <div class="feature">
+      <strong>Admin Dashboard</strong><br>
+      Manage users, subjects, question banks and approvals.
+    </div>
 
-  <div class="feature">
-    <strong>Academic Management</strong><br>
-    Monitor teachers, learners and learning resources.
-  </div>
+    <div class="feature">
+      <strong>Academic Management</strong><br>
+      Monitor teachers, learners and learning resources.
+    </div>
 
-  <div class="admin-panel">
-    <h3>User Management</h3>
-    <p>View registered teachers and students.</p>
+    <div class="admin-panel">
+      <h3>User Management</h3>
+      <p>View registered teachers and students.</p>
 
-    <button type="button" id="loadUsersButton"
-      class="refresh-users">
-      View Registered Users
-    </button>
+      <button type="button" id="loadUsersButton"
+        class="refresh-users">
+        View Registered Users
+      </button>
 
-    <div id="usersMessage" class="message"></div>
+      <div id="usersMessage" class="message"></div>
+      <div id="usersTableContainer"></div>
+    </div>
+  `,
 
-    <div id="usersTableContainer"></div>
-  </div>
-`,
-          Manage users, subjects, question banks and approvals.</div>
-          <div class="feature"><strong>Academic Management</strong><br>
-          Monitor teachers, learners and learning resources.</div>
-        `,
-        teacher: `
-          <div class="feature"><strong>Teacher Dashboard</strong><br>
-          Prepare question banks and manage learning resources.</div>
-          <div class="feature"><strong>Assessment Management</strong><br>
-          Organise questions, marking schemes and practice tests.</div>
-        `,
-        student: `
-          <div class="feature"><strong>Student Dashboard</strong><br>
-          Explore subjects and access learning resources.</div>
-          <div class="feature"><strong>Practice and Performance</strong><br>
-          Practise questions and review your learning progress.</div>
-        `
-      };
+  teacher: `
+    <div class="feature">
+      <strong>Teacher Dashboard</strong><br>
+      Prepare question banks and manage learning resources.
+    </div>
+    <div class="feature">
+      <strong>Assessment Management</strong><br>
+      Organise questions, marking schemes and practice tests.
+    </div>
+  `,
+
+  student: `
+    <div class="feature">
+      <strong>Student Dashboard</strong><br>
+      Explore subjects and access learning resources.
+    </div>
+    <div class="feature">
+      <strong>Practice and Performance</strong><br>
+      Practise questions and review your learning progress.
+    </div>
+  `
+};
+      
 
       features.innerHTML = roleContent[role];
 
